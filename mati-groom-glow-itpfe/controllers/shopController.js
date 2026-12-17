@@ -1,0 +1,241 @@
+import { pool } from "../config/database.js";
+
+export async function listShops(req, res, next) {
+  try {
+    const { search = "", category = "", sort = "newest", availableOnly = "" } = req.query;
+    const where = ["s.status = 'approved'"];
+    const params = [];
+    if (search.trim()) { where.push("(s.name LIKE ? OR s.description LIKE ?)"); params.push(`%${search.trim()}%`, `%${search.trim()}%`); }
+    if (category) { where.push("c.name = ?"); params.push(category); }
+    if (availableOnly === "1") where.push("s.available_chairs > 0");
+    const order = sort === "name" ? "s.name ASC" : "s.created_at DESC";
+    const [shops] = await pool.execute(
+      `SELECT s.id,s.name,s.description,s.address,s.barangay,s.phone,s.opening_hours,s.latitude,s.longitude,
+              s.total_chairs,s.available_chairs,s.status,c.name AS category,
+              s.home_service_available,s.home_service_area,s.home_service_fee,
+              s.created_at, COALESCE(AVG(r.rating),0) AS average_rating,
+              COUNT(DISTINCT r.id) AS review_count,
+              (SELECT MIN(service.price) FROM services service WHERE service.shop_id=s.id) AS lowest_price
+       FROM shops s JOIN categories c ON c.id=s.category_id
+       LEFT JOIN reviews r ON r.shop_id=s.id
+       WHERE ${where.join(" AND ")}
+       GROUP BY s.id,c.name ORDER BY ${order}`,
+      params
+    );
+    res.json({ shops });
+  } catch (error) { next(error); }
+}
+
+export async function getShop(req, res, next) {
+  try {
+    const [rows] = await pool.execute(
+      `SELECT s.*,c.name AS category,u.name AS owner_name
+       FROM shops s JOIN categories c ON c.id=s.category_id JOIN users u ON u.id=s.owner_id
+       WHERE s.id=? AND s.status='approved'`, [req.params.id]
+    );
+    if (!rows.length) return res.status(404).json({ error: "Approved shop not found." });
+    const [services] = await pool.execute("SELECT * FROM services WHERE shop_id=? ORDER BY name", [req.params.id]);
+    const [reviews] = await pool.execute(
+      `SELECT r.*,u.name AS reviewer_name FROM reviews r JOIN users u ON u.id=r.user_id
+       WHERE r.shop_id=? ORDER BY r.created_at DESC`, [req.params.id]
+    );
+    res.json({ shop: { ...rows[0], services, reviews } });
+  } catch (error) { next(error); }
+}
+
+export async function createShop(req, res, next) {
+  try {
+    const {
+      name, description, categoryId, address, barangay = "", phone = "",
+      openingHours = "", latitude = null, longitude = null,
+      totalChairs = 1, availableChairs = 0, services = [],
+      homeServiceAvailable = false, homeServiceArea = "", homeServiceFee = 0
+    } = req.body;
+    if (!name?.trim() || !description?.trim() || !address?.trim() || !categoryId) {
+      return res.status(400).json({ error: "Name, description, address, and category are required." });
+    }
+    const location = validateLocation(latitude, longitude);
+    const chairs = validateChairs(totalChairs, availableChairs);
+    const homeService = validateHomeService(homeServiceAvailable, homeServiceArea, homeServiceFee);
+    const validServices = validateServices(services);
+    let connection;
+    try {
+      connection = await pool.getConnection();
+      await connection.beginTransaction();
+      const [result] = await connection.execute(
+        `INSERT INTO shops
+          (owner_id,category_id,name,description,address,barangay,phone,opening_hours,latitude,longitude,total_chairs,available_chairs,
+           home_service_available,home_service_area,home_service_fee,status)
+         VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?,?,?, 'pending')`,
+        [req.session.user.id, categoryId, name.trim(), description.trim(), address.trim(), barangay.trim(), phone.trim(),
+          openingHours.trim(), location.latitude, location.longitude, chairs.total, chairs.available,
+          homeService.available, homeService.area, homeService.fee]
+      );
+      for (const service of validServices) {
+        await connection.execute(
+          "INSERT INTO services (shop_id,name,description,price,duration_minutes) VALUES (?,?,?,?,?)",
+          [result.insertId, service.name, service.description, service.price, service.durationMinutes]
+        );
+      }
+      await connection.commit();
+      res.status(201).json({ id: result.insertId, status: "pending", message: "Shop submitted for administrator approval." });
+    } catch (error) {
+      if (connection) await connection.rollback();
+      throw error;
+    } finally {
+      if (connection) connection.release();
+    }
+  } catch (error) { next(error); }
+}
+
+export async function updateShop(req, res, next) {
+  try {
+    const {
+      name, description, categoryId, address, barangay = "", phone = "",
+      openingHours = "", latitude = null, longitude = null,
+      totalChairs = 1, availableChairs = 0, services = [],
+      homeServiceAvailable = false, homeServiceArea = "", homeServiceFee = 0
+    } = req.body;
+    if (!name?.trim() || !description?.trim() || !address?.trim() || !categoryId) {
+      return res.status(400).json({ error: "Name, description, address, and category are required." });
+    }
+    const location = validateLocation(latitude, longitude);
+    const chairs = validateChairs(totalChairs, availableChairs);
+    const homeService = validateHomeService(homeServiceAvailable, homeServiceArea, homeServiceFee);
+    const validServices = validateServices(services);
+    const connection = await pool.getConnection();
+    try {
+      await connection.beginTransaction();
+      await connection.execute(
+        `UPDATE shops SET name=?,description=?,category_id=?,address=?,barangay=?,phone=?,opening_hours=?,latitude=?,longitude=?,
+         total_chairs=?,available_chairs=?,home_service_available=?,home_service_area=?,home_service_fee=?,
+         status='pending',rejection_reason=NULL
+         WHERE id=?`,
+        [name.trim(),description.trim(),categoryId,address.trim(),barangay.trim(),phone.trim(),openingHours.trim(),
+          location.latitude,location.longitude,chairs.total,chairs.available,
+          homeService.available,homeService.area,homeService.fee,req.params.id]
+      );
+      await connection.execute("DELETE FROM services WHERE shop_id=?", [req.params.id]);
+      for (const service of validServices) {
+        await connection.execute(
+          "INSERT INTO services (shop_id,name,description,price,duration_minutes) VALUES (?,?,?,?,?)",
+          [req.params.id,service.name,service.description,service.price,service.durationMinutes]
+        );
+      }
+      await connection.commit();
+    } catch (error) {
+      await connection.rollback();
+      throw error;
+    } finally { connection.release(); }
+    res.json({ message: "Shop updated and queued for review." });
+  } catch (error) { next(error); }
+}
+
+export async function updateShopAvailability(req, res, next) {
+  const available = Number(req.body.availableChairs);
+  if (!Number.isInteger(available) || available < 0 || available > 500) {
+    return res.status(400).json({ error: "Available chairs must be a whole number between zero and 500." });
+  }
+  let connection;
+  try {
+    connection = await pool.getConnection();
+    await connection.beginTransaction();
+    const [shops] = await connection.execute("SELECT total_chairs FROM shops WHERE id=? FOR UPDATE", [req.params.id]);
+    if (!shops.length) {
+      await connection.rollback();
+      return res.status(404).json({ error: "Shop not found." });
+    }
+    if (available > Number(shops[0].total_chairs)) {
+      await connection.rollback();
+      return res.status(400).json({ error: "Available chairs cannot exceed the total number of chairs." });
+    }
+    await connection.execute("UPDATE shops SET available_chairs=? WHERE id=?", [available, req.params.id]);
+    await connection.commit();
+    res.json({ message: "Chair availability updated.", availableChairs: available });
+  } catch (error) {
+    if (connection) await connection.rollback();
+    next(error);
+  } finally {
+    if (connection) connection.release();
+  }
+}
+
+function validateLocation(latitude, longitude) {
+  const hasLatitude = latitude !== null && latitude !== "";
+  const hasLongitude = longitude !== null && longitude !== "";
+  if (hasLatitude !== hasLongitude) {
+    throw Object.assign(new Error("Choose a map location or leave both coordinates empty."), { status: 400, expose: true });
+  }
+  if (!hasLatitude) return { latitude: null, longitude: null };
+  const lat = Number(latitude);
+  const lng = Number(longitude);
+  if (!Number.isFinite(lat) || lat < -90 || lat > 90 || !Number.isFinite(lng) || lng < -180 || lng > 180) {
+    throw Object.assign(new Error("Map coordinates are invalid."), { status: 400, expose: true });
+  }
+  return { latitude: lat, longitude: lng };
+}
+
+function validateChairs(totalChairs, availableChairs) {
+  const total = Number(totalChairs);
+  const available = Number(availableChairs);
+  if (!Number.isInteger(total) || total < 1 || total > 500 ||
+      !Number.isInteger(available) || available < 0 || available > total) {
+    throw Object.assign(new Error("Chair counts must be whole numbers, with available chairs between zero and total chairs."), { status: 400, expose: true });
+  }
+  return { total, available };
+}
+
+function validateHomeService(available, area, fee) {
+  const serviceArea = typeof area === "string" ? area.trim() : "";
+  const travelFee = Number(fee);
+  if (typeof available !== "boolean" || !Number.isFinite(travelFee) || travelFee < 0 || travelFee > 999999.99) {
+    throw Object.assign(new Error("Enter a valid home-service option and travel fee."), { status: 400, expose: true });
+  }
+  if (available && !serviceArea) {
+    throw Object.assign(new Error("Enter the barangays or areas where you offer home service."), { status: 400, expose: true });
+  }
+  if (serviceArea.length > 255) {
+    throw Object.assign(new Error("Home-service coverage must be 255 characters or fewer."), { status: 400, expose: true });
+  }
+  return {
+    available,
+    area: available ? serviceArea : null,
+    fee: available ? travelFee : 0
+  };
+}
+
+function validateServices(services) {
+  if (!Array.isArray(services) || !services.length) {
+    throw Object.assign(new Error("Add at least one service to your listing."), { status: 400, expose: true });
+  }
+  return services.map((service) => {
+    if (!service || typeof service !== "object") {
+      throw Object.assign(new Error("Each service needs a valid name, price, and optional duration."), { status: 400, expose: true });
+    }
+    const name = typeof service.name === "string" ? service.name.trim() : "";
+    const price = Number(service.price);
+    const duration = service.durationMinutes === null || service.durationMinutes === "" || service.durationMinutes === undefined
+      ? null
+      : Number(service.durationMinutes);
+    const description = typeof service.description === "string" ? service.description.trim() : "";
+    if (!name || name.length > 120 || !Number.isFinite(price) || price < 0 ||
+        price > 99999999.99 || description.length > 255 ||
+        (duration !== null && (!Number.isInteger(duration) || duration < 1 || duration > 1440))) {
+      throw Object.assign(new Error("Each service needs a valid name, price, and optional duration."), { status: 400, expose: true });
+    }
+    return {
+      name,
+      description,
+      price,
+      durationMinutes: duration
+    };
+  });
+}
+
+export async function deleteShop(req, res, next) {
+  try {
+    const [result] = await pool.execute("DELETE FROM shops WHERE id=?", [req.params.id]);
+    if (!result.affectedRows) return res.status(404).json({ error: "Shop not found." });
+    res.status(204).end();
+  } catch (error) { next(error); }
+}

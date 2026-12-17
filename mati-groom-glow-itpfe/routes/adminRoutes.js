@@ -1,0 +1,14 @@
+import { Router } from "express";
+import { requireAuth } from "../middleware/authMiddleware.js";
+import { requireRole } from "../middleware/roleMiddleware.js";
+import { pendingShops, approveShop, rejectShop, adminStats, users, ownerShops, categories } from "../controllers/adminController.js";
+
+const router = Router();
+router.get("/owner/shops", requireAuth, requireRole("owner","admin"), ownerShops);
+router.get("/admin/shops/pending", requireAuth, requireRole("admin"), pendingShops);
+router.patch("/admin/shops/:id/approve", requireAuth, requireRole("admin"), approveShop);
+router.patch("/admin/shops/:id/reject", requireAuth, requireRole("admin"), rejectShop);
+router.get("/admin/stats", requireAuth, requireRole("admin"), adminStats);
+router.get("/admin/users", requireAuth, requireRole("admin"), users);
+router.get("/categories", categories);
+export default router;

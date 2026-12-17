@@ -1,0 +1,17 @@
+:root {
+  --espresso: #241A17;
+  --gold: #D6B77A;
+  --ivory: #FAF7F2;
+  --beige: #E8DCCB;
+  --mocha: #795548;
+  --white: #FFFFFF;
+  --muted: #81756D;
+  --border: #E8E0D7;
+  --success: #54785A;
+  --danger: #A44A3F;
+  --radius: 14px;
+  --shadow: 0 10px 30px rgba(36,26,23,.08);
+  --container: 1180px;
+  --heading-font: "Playfair Display", Georgia, serif;
+  --body-font: "Inter", Arial, sans-serif;
+}
