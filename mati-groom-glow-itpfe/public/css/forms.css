@@ -53,8 +53,8 @@
   height: 40px;
   padding: 0 12px;
   font-size: .74rem;
-  border-color: rgba(164, 74, 63, .4) !important;
-  color: #8f3c33 !important;
+  border-color: rgba(122, 62, 42, .38) !important;
+  color: var(--danger) !important;
   background: var(--white) !important;
 }
 .btn-remove-service:hover { background: var(--danger) !important; color: var(--white) !important; border-color: var(--danger) !important; }

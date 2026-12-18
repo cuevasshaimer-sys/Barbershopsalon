@@ -77,8 +77,8 @@
 }
 .sidebar-nav a.is-active em { background: rgba(36, 26, 23, .14); color: var(--espresso); }
 .sidebar-footer { border-top: 1px solid rgba(255, 250, 242, .1); padding-top: 14px; display: flex; flex-direction: column; gap: 4px; }
-.sidebar-logout { color: #eab5ab; }
-.sidebar-logout:hover { background: rgba(164, 74, 63, .22); color: #fffaf2; }
+.sidebar-logout { color: #E7C49A; }
+.sidebar-logout:hover { background: rgba(122, 62, 42, .32); color: #fffaf2; }
 
 .dashboard-main { padding: 36px clamp(20px, 3.5vw, 46px) 64px; min-width: 0; }
 .dashboard-content { max-width: 1120px; margin: 0 auto; display: flex; flex-direction: column; gap: 30px; }

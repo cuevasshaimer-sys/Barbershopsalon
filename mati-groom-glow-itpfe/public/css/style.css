@@ -79,7 +79,7 @@ p { margin-top: 0; }
 .btn-outline:hover { background: var(--espresso); color: #fffaf2; }
 .btn-ghost { background: transparent; color: var(--muted); }
 .btn-ghost:hover { background: var(--beige); color: var(--espresso); }
-.btn-danger { background: var(--white); border-color: rgba(164, 74, 63, .4); color: #8f3c33; }
+.btn-danger { background: var(--white); border-color: rgba(122, 62, 42, .38); color: var(--danger); }
 .btn-danger:hover { background: var(--danger); border-color: var(--danger); color: var(--white); }
 .btn-bookmark { background: var(--gold-soft); border-color: var(--gold); color: var(--espresso); }
 .btn-bookmark:hover { background: var(--gold); transform: translateY(-1px); }
@@ -174,7 +174,7 @@ p { margin-top: 0; }
   border-radius: 16px;
   background: var(--danger-bg);
   color: var(--danger);
-  border: 1px solid rgba(164, 74, 63, .25);
+  border: 1px solid rgba(122, 62, 42, .28);
   font-size: .88rem;
   font-weight: 600;
   line-height: 1.55;
