@@ -1,36 +1,70 @@
 import { escapeHtml } from "./logic.js";
 
 const MATI_CENTER = [6.9538, 126.2165];
-const OSM_TILES = "https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png";
+const LEAFLET_CSS_URL = new URL("../vendor/leaflet/leaflet.css", import.meta.url).href;
+const LEAFLET_JS_URL = new URL("../vendor/leaflet/leaflet.js", import.meta.url).href;
+const TILE_LAYERS = [
+  {
+    url: "https://tile.openstreetmap.org/{z}/{x}/{y}.png",
+    options: {
+      maxZoom: 19,
+      attribution: '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors'
+    }
+  },
+  {
+    url: "https://{s}.tile.openstreetmap.fr/hot/{z}/{x}/{y}.png",
+    options: {
+      maxZoom: 19,
+      subdomains: "ab",
+      attribution: '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors, Humanitarian OpenStreetMap Team'
+    }
+  }
+];
 let leafletPromise;
 const mapInstances = new WeakMap();
+const mapCleanups = new WeakMap();
 
 function loadLeaflet() {
   if (window.L) return Promise.resolve(window.L);
   if (!leafletPromise) {
     leafletPromise = new Promise((resolve, reject) => {
-      const stylesheet = document.createElement("link");
-      stylesheet.rel = "stylesheet";
-      stylesheet.href = "https://unpkg.com/leaflet@1.9.4/dist/leaflet.css";
-      document.head.append(stylesheet);
+      if (!document.querySelector("link[data-leaflet-css]")) {
+        const stylesheet = document.createElement("link");
+        stylesheet.rel = "stylesheet";
+        stylesheet.href = LEAFLET_CSS_URL;
+        stylesheet.dataset.leafletCss = "";
+        document.head.append(stylesheet);
+      }
 
       const script = document.createElement("script");
-      script.src = "https://unpkg.com/leaflet@1.9.4/dist/leaflet.js";
+      script.src = LEAFLET_JS_URL;
+      script.dataset.leafletJs = "";
       script.onload = () => window.L ? resolve(window.L) : reject(new Error("Map library did not initialize."));
-      script.onerror = () => reject(new Error("Map library could not be downloaded."));
+      script.onerror = () => {
+        leafletPromise = null;
+        script.remove();
+        reject(new Error("Map library could not be loaded."));
+      };
       document.head.append(script);
     });
   }
   return leafletPromise;
 }
 
+function disposeMap(element) {
+  const map = mapInstances.get(element);
+  if (map) {
+    const cleanup = mapCleanups.get(element);
+    if (cleanup) cleanup();
+    map.remove();
+    mapInstances.delete(element);
+    mapCleanups.delete(element);
+  }
+}
+
 export function disposeShopMaps(root) {
   for (const element of root.querySelectorAll(".leaflet-container")) {
-    const map = mapInstances.get(element);
-    if (map) {
-      map.remove();
-      mapInstances.delete(element);
-    }
+    disposeMap(element);
   }
 }
 
@@ -39,6 +73,8 @@ export async function renderShopMap(element, shops = [], options = {}) {
   try {
     const L = await loadLeaflet();
     if (!element.isConnected) return;
+    disposeMap(element);
+    element.innerHTML = "";
     const hasPicker = typeof options.onPick === "function";
     const selectedLatitude = Number(options.latitude);
     const selectedLongitude = Number(options.longitude);
@@ -51,10 +87,31 @@ export async function renderShopMap(element, shops = [], options = {}) {
     const map = L.map(element, { scrollWheelZoom: false }).setView(center, hasPicker && hasSelectedLocation ? 17 : 14);
     mapInstances.set(element, map);
 
-    L.tileLayer(OSM_TILES, {
-      maxZoom: 19,
-      attribution: '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors'
-    }).addTo(map);
+    let tilesLoaded = 0;
+    const addTileLayer = (index) => {
+      const config = TILE_LAYERS[index];
+      const layer = L.tileLayer(config.url, config.options).addTo(map);
+      layer.on("tileload", () => {
+        tilesLoaded += 1;
+        element.classList.add("map-has-tiles");
+      });
+      if (index + 1 < TILE_LAYERS.length) {
+        let errors = 0;
+        layer.on("tileerror", () => {
+          errors += 1;
+          if (errors >= 3 && tilesLoaded === 0) {
+            map.removeLayer(layer);
+            addTileLayer(index + 1);
+          }
+        });
+      } else {
+        layer.on("tileerror", () => {
+          if (tilesLoaded === 0) element.classList.add("map-tiles-unavailable");
+        });
+      }
+      return layer;
+    };
+    addTileLayer(0);
 
     const addPin = (latitude, longitude, popup, label) => {
       const icon = L.divIcon({
@@ -103,7 +160,25 @@ export async function renderShopMap(element, shops = [], options = {}) {
     } else if (pins.length === 1) {
       map.setView(pins[0].getLatLng(), 15);
     }
-    window.setTimeout(() => map.invalidateSize(), 0);
+
+    const invalidate = () => {
+      if (mapInstances.get(element) !== map) return;
+      map.invalidateSize();
+    };
+    const observer = typeof ResizeObserver === "function" ? new ResizeObserver(invalidate) : null;
+    if (observer) observer.observe(element);
+    window.addEventListener("resize", invalidate);
+    mapCleanups.set(element, () => {
+      if (observer) observer.disconnect();
+      window.removeEventListener("resize", invalidate);
+    });
+    window.setTimeout(invalidate, 0);
+    window.setTimeout(invalidate, 300);
+    window.setTimeout(() => {
+      if (tilesLoaded === 0 && mapInstances.get(element) === map) {
+        element.classList.add("map-tiles-unavailable");
+      }
+    }, 6000);
   } catch (error) {
     console.error("Interactive map could not be displayed.", error);
     const shop = shops.find((item) => item.latitude !== null && item.latitude !== undefined &&
