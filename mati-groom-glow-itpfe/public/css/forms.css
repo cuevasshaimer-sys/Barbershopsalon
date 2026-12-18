@@ -1,2 +1,75 @@
-.form-card{max-width:760px;margin:auto;padding:34px}.form-grid{display:grid;grid-template-columns:1fr 1fr;gap:16px}.service-fields{display:grid;grid-template-columns:2fr 1fr 1fr;gap:10px}.form-actions{display:flex;justify-content:flex-end;gap:10px;margin-top:20px}
-.home-service-fieldset{margin:26px 0 0;padding:20px;border:1px solid var(--border);border-radius:12px}.home-service-fieldset legend{padding:0 8px;font-family:var(--heading-font);font-size:1.25rem;font-weight:700}.home-service-toggle{display:flex;align-items:flex-start;gap:12px;cursor:pointer}.home-service-toggle input{width:18px;height:18px;margin:4px 0 0;accent-color:var(--mocha)}.home-service-toggle span{display:grid;gap:3px}.home-service-toggle small{color:var(--muted);font-size:.83rem}.home-service-options{display:grid;grid-template-columns:1.3fr .7fr;gap:14px;margin-top:18px}.home-service-options[hidden]{display:none}
+/* ============ Shop Form Page ============ */
+.form-page {
+  padding: 48px 0 84px;
+  background: linear-gradient(180deg, #f6eee1 0%, var(--ivory) 280px);
+}
+.form-page-head { max-width: 920px; margin: 0 auto 24px; }
+.form-page-head h1 { font-size: clamp(2rem, 4vw, 2.85rem); margin: 8px 0 10px; }
+.form-page-head p { margin: 0; max-width: 640px; font-size: .9rem; }
+.form-page-head .back-link { margin-bottom: 14px; display: flex; width: fit-content; }
+.form-page-head .eyebrow { display: block; }
+.form-card {
+  max-width: 920px;
+  margin: 0 auto;
+  padding: 34px;
+  border-radius: 24px;
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+.form-card .field { gap: 6px; }
+.form-card > .field-hint { margin-top: -8px; }
+.form-subheading { font-size: 1.35rem; margin: 12px 0 0; padding-top: 20px; border-top: 1px solid var(--border); }
+.form-subheading + .field-hint { margin-top: -10px; }
+.hours-fields { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+.hours-fields > div { display: flex; flex-direction: column; gap: 4px; min-width: 0; }
+.hours-fields input { width: 100%; border: 1.5px solid var(--border); background: #fffdf9; border-radius: 12px; padding: 11px 12px; font-size: .88rem; }
+.hours-fields input:focus { outline: none; border-color: var(--gold); box-shadow: 0 0 0 4px rgba(214, 183, 122, .22); }
+
+.home-service-fieldset legend { padding: 0 8px; }
+.home-service-toggle { display: flex; gap: 12px; align-items: flex-start; cursor: pointer; margin-bottom: 0; padding: 4px 0; }
+.home-service-toggle input { margin-top: 4px; width: 18px; height: 18px; accent-color: var(--mocha); flex-shrink: 0; }
+.home-service-toggle span { display: flex; flex-direction: column; gap: 2px; }
+.home-service-toggle strong { font-size: .88rem; color: var(--espresso); }
+.home-service-toggle small { font-size: .78rem; color: var(--muted); line-height: 1.45; }
+.home-service-options { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px; margin-top: 16px; padding-top: 16px; border-top: 1px dashed var(--border); }
+.home-service-options[hidden] { display: none; }
+
+.services-fieldset .field-hint { margin: -4px 0 12px; }
+#services-list { display: flex; flex-direction: column; gap: 12px; margin-bottom: 14px; }
+.service-entry {
+  display: grid;
+  grid-template-columns: 1.2fr 1.4fr .7fr .6fr auto;
+  gap: 10px;
+  align-items: end;
+  padding: 12px;
+  border: 1px solid var(--border);
+  border-radius: 14px;
+  background: var(--white);
+}
+.service-entry .field label { font-size: .7rem; }
+.service-entry .field input { padding: 9px 10px; font-size: .82rem; border-radius: 10px; }
+.btn-remove-service {
+  height: 40px;
+  padding: 0 12px;
+  font-size: .74rem;
+  border-color: rgba(164, 74, 63, .4) !important;
+  color: #8f3c33 !important;
+  background: var(--white) !important;
+}
+.btn-remove-service:hover { background: var(--danger) !important; color: var(--white) !important; border-color: var(--danger) !important; }
+.add-service { align-self: flex-start; margin-top: 2px; }
+
+.location-map {
+  height: 360px;
+  border-radius: 16px;
+  overflow: hidden;
+  border: 1.5px solid var(--border);
+  background: var(--beige);
+  margin-bottom: 2px;
+  position: relative;
+  z-index: 1;
+}
+.coordinate-fields { margin-top: 0; }
+.form-card .form-actions { display: flex; justify-content: flex-end; gap: 12px; margin-top: 8px; padding-top: 20px; border-top: 1px solid var(--border); }
+.form-card .form-actions .btn { min-width: 190px; }

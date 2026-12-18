@@ -1,17 +1,30 @@
 :root {
   --espresso: #241A17;
+  --espresso-soft: #33241E;
   --gold: #D6B77A;
+  --gold-soft: #F0E2C6;
+  --gold-deep: #B08A4F;
   --ivory: #FAF7F2;
-  --beige: #E8DCCB;
+  --cream: #F6EFE4;
+  --beige: #EFE5D6;
+  --sand: #E5D6BF;
   --mocha: #795548;
+  --mocha-dark: #5C4030;
   --white: #FFFFFF;
-  --muted: #81756D;
-  --border: #E8E0D7;
+  --muted: #7E6E63;
+  --border: #EADFD1;
   --success: #54785A;
+  --success-bg: #EDF4EE;
   --danger: #A44A3F;
-  --radius: 14px;
-  --shadow: 0 10px 30px rgba(36,26,23,.08);
+  --danger-bg: #F9ECEA;
+  --radius: 18px;
+  --radius-sm: 12px;
+  --radius-lg: 26px;
+  --radius-pill: 999px;
+  --shadow: 0 14px 40px rgba(36, 26, 23, .08);
+  --shadow-soft: 0 6px 18px rgba(36, 26, 23, .06);
+  --shadow-strong: 0 24px 60px rgba(36, 26, 23, .18);
   --container: 1180px;
-  --heading-font: "Playfair Display", Georgia, serif;
-  --body-font: "Inter", Arial, sans-serif;
+  --heading-font: "Playfair Display", Georgia, "Times New Roman", serif;
+  --body-font: "Inter", "Segoe UI", Arial, sans-serif;
 }

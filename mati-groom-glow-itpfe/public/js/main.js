@@ -9,22 +9,46 @@ import { RegisterView } from "./views/RegisterView.js";
 import { DashboardView } from "./views/DashboardView.js";
 import { AdminView } from "./views/AdminView.js";
 import { ProfileView } from "./views/ProfileView.js";
+import { icon } from "./icons.js";
 
 const model = new Model();
 const controller = new Controller(model);
 const page = document.body.dataset.page;
 const app = document.querySelector("#app");
+const destinations = { customer: "customer-dashboard.html", owner: "owner-dashboard.html", admin: "admin-dashboard.html" };
 
 function nav() {
   const header = document.createElement("header");
   header.id = "top";
-  header.innerHTML = `<nav class="navbar" aria-label="Main navigation"><div class="container nav-inner"><a class="brand" href="index.html"><span class="brand-mark">M</span><span>Mati Groom & Glow</span></a><button class="nav-toggle" type="button" aria-label="Toggle navigation" aria-controls="main-navigation" aria-expanded="false">☰</button><div class="nav-links" id="main-navigation"><a href="index.html">Home</a><a href="shops.html">Find a shop</a><a class="nav-account" id="dashboard-link" href="login.html">Sign in</a><a class="nav-join" id="register-link" href="register.html">Create account</a><button class="nav-logout" id="logout-button" type="button" hidden>Sign out</button></div></div></nav>`;
+  const activeKey = ["home"].includes(page) ? "home" : ["shops", "details"].includes(page) ? "shops" : "";
+  header.innerHTML = `<nav class="navbar" aria-label="Main navigation"><div class="container nav-inner">
+    <a class="brand" href="index.html"><span class="brand-mark" aria-hidden="true">${icon("scissors", 20)}</span><span class="brand-name">Mati <em>Groom &amp; Glow</em></span></a>
+    <button class="nav-toggle" type="button" aria-label="Toggle navigation" aria-controls="main-navigation" aria-expanded="false">${icon("menu", 22)}</button>
+    <div class="nav-menu" id="main-navigation">
+      <div class="nav-links">
+        <a href="index.html" data-nav="home"${activeKey === "home" ? ' class="is-active" aria-current="page"' : ""}>Home</a>
+        <a href="shops.html" data-nav="shops"${activeKey === "shops" ? ' class="is-active" aria-current="page"' : ""}>Find Shops</a>
+        <a href="index.html#about" data-nav="about">About</a>
+        <a href="index.html#contact" data-nav="contact">Contact</a>
+      </div>
+      <div class="nav-auth">
+        <a class="nav-pill" id="login-link" href="login.html">Login / Register</a>
+        <a class="nav-pill nav-pill-solid" id="dashboard-link" href="login.html" hidden>Dashboard</a>
+        <button class="nav-logout" id="logout-button" type="button" hidden>${icon("logout", 15)} Logout</button>
+      </div>
+    </div>
+  </div></nav>`;
   document.body.prepend(header);
   const toggle = header.querySelector(".nav-toggle");
+  const menu = header.querySelector(".nav-menu");
   toggle.addEventListener("click", () => {
-    const isOpen = header.querySelector(".nav-links").classList.toggle("open");
+    const isOpen = menu.classList.toggle("open");
     toggle.setAttribute("aria-expanded", String(isOpen));
   });
+  menu.querySelectorAll("a").forEach((link) => link.addEventListener("click", () => {
+    menu.classList.remove("open");
+    toggle.setAttribute("aria-expanded", "false");
+  }));
   header.querySelector("#logout-button").addEventListener("click", async (event) => {
     const button = event.currentTarget;
     button.disabled = true;
@@ -42,11 +66,16 @@ function footer() {
   const footer = document.createElement("footer");
   footer.className = "footer";
   footer.innerHTML = `<div class="container footer-container"><div class="footer-grid">
-    <section class="footer-about"><a class="footer-brand-lockup" href="index.html"><span class="footer-brand-mark">M<span>G</span></span><span class="footer-brand">Mati Groom & Glow<small>LOCAL GROOMING DIRECTORY</small></span></a><p>Find a barber or salon that fits your day. Explore local services and current chair availability around Mati City.</p><div class="footer-location"><span aria-hidden="true">⌖</span> Mati City, Davao Oriental</div></section>
-    <nav class="footer-column" aria-label="Explore"><h2>Explore</h2><a href="shops.html">Shop locator</a><a href="shops.html?category=Barbershop">Barbershops</a><a href="shops.html?category=Salon">Salons</a></nav>
-    <nav class="footer-column" aria-label="For shop owners"><h2>For shop owners</h2><a href="register.html?role=owner">List your business</a><a href="owner-dashboard.html">Owner dashboard</a><a href="login.html">Sign in</a></nav>
-    <nav class="footer-column" aria-label="Your account"><h2>Your account</h2><a href="register.html">Create an account</a><a href="customer-dashboard.html">Customer dashboard</a><a href="admin-dashboard.html">Administrator</a></nav>
-  </div><div class="footer-bottom"><span>© ${new Date().getFullYear()} Mati Groom & Glow</span><span>Local listings are reviewed before appearing in the directory.</span><a href="#top">Back to top ↑</a></div></div>`;
+    <section class="footer-about">
+      <a class="footer-brand" href="index.html"><span class="brand-mark" aria-hidden="true">${icon("scissors", 20)}</span><span class="brand-name">Mati <em>Groom &amp; Glow</em></span></a>
+      <p>Find a barber or salon that fits your day. Explore trusted local services and current chair availability around Mati City.</p>
+      <div class="footer-location">${icon("pin", 15)} Mati City, Davao Oriental</div>
+    </section>
+    <nav class="footer-column" aria-label="Explore"><h2>Explore</h2><a href="index.html">Home</a><a href="shops.html">Find Shops</a><a href="shops.html?category=Barbershop">Barbershops</a><a href="shops.html?category=Salon">Salons</a><a href="index.html#about">About</a></nav>
+    <nav class="footer-column" aria-label="For shop owners"><h2>For Shop Owners</h2><a href="register.html?role=owner">List your business</a><a href="owner-dashboard.html">Owner dashboard</a><a href="add-shop.html">Add a shop</a><a href="login.html">Owner sign in</a></nav>
+    <nav class="footer-column" aria-label="Your account"><h2>Your Account</h2><a href="register.html">Create account</a><a href="login.html">Sign in</a><a href="customer-dashboard.html">Customer dashboard</a><a href="index.html#contact">Contact &amp; support</a></nav>
+  </div>
+  <div class="footer-bottom"><span>© ${new Date().getFullYear()} Mati Groom &amp; Glow</span><span>Local listings are reviewed before appearing in the directory.</span><a href="#top" class="footer-top">Back to top ↑</a></div></div>`;
   document.body.append(footer);
 }
 
@@ -63,25 +92,43 @@ function bindPasswordToggles(view) {
 }
 
 function showFeedback(element, message, type) {
+  if (!element) return;
   element.textContent = message;
   element.className = `alert alert-${type}`;
 }
 
-nav(); footer();
+nav();
+footer();
+
+document.addEventListener("click", async (event) => {
+  const button = event.target.closest(".sidebar-logout");
+  if (!button) return;
+  button.disabled = true;
+  try {
+    await model.logout();
+    location.href = "index.html";
+  } catch (error) {
+    window.alert(`Unable to sign out: ${error.message}`);
+    button.disabled = false;
+  }
+});
 
 async function start() {
   await controller.loadMe().catch((error) => {
     console.error("Could not retrieve the current account session.", error);
   });
   const dashboardLink = document.querySelector("#dashboard-link");
+  const loginLink = document.querySelector("#login-link");
+  const logoutButton = document.querySelector("#logout-button");
   if (model.state.user) {
-    const destinations = { customer: "customer-dashboard.html", owner: "owner-dashboard.html", admin: "admin-dashboard.html" };
+    const role = model.state.user.role;
     dashboardLink.textContent = "Dashboard";
-    dashboardLink.href = destinations[model.state.user.role];
-    document.querySelector("#register-link").hidden = true;
-    document.querySelector("#logout-button").hidden = false;
-    if (page === "login" && destinations[model.state.user.role]) {
-      location.replace(destinations[model.state.user.role]);
+    dashboardLink.href = destinations[role];
+    dashboardLink.hidden = false;
+    loginLink.hidden = true;
+    logoutButton.hidden = false;
+    if (page === "login" && destinations[role]) {
+      location.replace(destinations[role]);
       return;
     }
   }
@@ -92,7 +139,11 @@ async function start() {
     view.render(model.state);
     try { await model.loadShops(); }
     catch (error) { view.renderError(`Unable to load local shops: ${error.message}`); }
-    view.addHandler("submit", "#home-search", (event) => { event.preventDefault(); const search = new FormData(event.target).get("search"); location.href = `shops.html?search=${encodeURIComponent(search)}`; });
+    view.addHandler("submit", "#home-search", (event) => {
+      event.preventDefault();
+      const search = new FormData(event.target).get("search") || "";
+      location.href = `shops.html?search=${encodeURIComponent(search)}`;
+    });
   } else if (page === "shops") {
     const view = new ShopView(app);
     model.subscribe((state) => view.render(state));
@@ -108,15 +159,20 @@ async function start() {
     try { await model.loadShops(filters); }
     catch (error) { view.renderError(`Unable to load local shops: ${error.message}`); }
     const applyShopFilters = () => model.loadShops({
-      search: document.querySelector("#shop-search").value.trim(),
-      category: document.querySelector("#category-filter").value,
-      sort: document.querySelector("#shop-sort").value,
-      availableOnly: document.querySelector("#available-only").checked ? "1" : ""
+      search: document.querySelector("#shop-search")?.value.trim() || "",
+      category: document.querySelector("#category-filter")?.value || "",
+      sort: document.querySelector("#shop-sort")?.value || "newest",
+      availableOnly: document.querySelector("#available-only")?.checked ? "1" : ""
     }).catch((error) => { document.querySelector("#shop-results")?.insertAdjacentHTML("afterbegin", `<div class="alert alert-error">${error.message}</div>`); });
     view.addHandler("submit", "#shop-search-form", (event) => { event.preventDefault(); applyShopFilters(); });
     view.addHandler("change", "#category-filter", applyShopFilters);
     view.addHandler("change", "#shop-sort", applyShopFilters);
     view.addHandler("change", "#available-only", applyShopFilters);
+    view.addHandler("click", ".category-pill", (event, button) => {
+      const select = document.querySelector("#category-filter");
+      if (select) select.value = button.dataset.category || "";
+      applyShopFilters();
+    });
   } else if (page === "details") {
     const view = new ShopDetailsView(app);
     model.subscribe((state) => view.render(state));
@@ -124,19 +180,47 @@ async function start() {
     view.render(model.state);
     try { await model.loadShop(id); }
     catch (error) { view.renderError(`Unable to load shop details: ${error.message}`); }
+    view.addHandler("click", ".gallery-thumb", (event, button) => {
+      const mainImage = document.querySelector("#gallery-main");
+      if (!mainImage) return;
+      mainImage.src = button.dataset.image;
+      button.closest(".gallery-thumbs")?.querySelectorAll(".gallery-thumb").forEach((thumb) => thumb.classList.toggle("is-active", thumb === button));
+    });
+    view.addHandler("click", ".bookmark-button", async (event, button) => {
+      const shopId = button.dataset.id;
+      const shouldSave = button.dataset.saved !== "1";
+      button.disabled = true;
+      try {
+        await controller.toggleBookmark(shopId, shouldSave);
+      } catch (error) {
+        window.alert(error.message);
+        button.disabled = false;
+      }
+    });
     view.addHandler("submit", "#review-form", async (event) => {
       event.preventDefault();
-      try { await controller.submitReview(id, event.target); event.target.reset(); await model.loadShop(id); }
-      catch (error) { alert(error.message); }
+      const form = event.target;
+      const button = form.querySelector('button[type="submit"]');
+      const feedback = document.querySelector("#review-message");
+      if (button) button.disabled = true;
+      try {
+        await controller.submitReview(id, form);
+        await model.loadShop(id);
+        showFeedback(document.querySelector("#review-message"), "Thanks! Your review has been posted.", "success");
+      } catch (error) {
+        showFeedback(feedback, error.message, "error");
+        if (button) button.disabled = false;
+      }
     });
     view.addHandler("submit", "#home-service-form", async (event) => {
       event.preventDefault();
-      const button = event.target.querySelector('button[type="submit"]');
+      const form = event.target;
+      const button = form.querySelector('button[type="submit"]');
       button.disabled = true;
       try {
-        await controller.requestHomeService(id, event.target);
+        await controller.requestHomeService(id, form);
         showFeedback(document.querySelector("#home-service-message"), "Request sent. Check your dashboard for the shop’s response.", "success");
-        event.target.reset();
+        form.reset();
       } catch (error) {
         showFeedback(document.querySelector("#home-service-message"), error.message, "error");
       } finally {
@@ -152,7 +236,6 @@ async function start() {
       const button = document.querySelector("#login-button"); button.disabled = true; button.textContent = "Signing in...";
       try {
         await controller.login(event.target);
-        const destinations = { customer: "customer-dashboard.html", owner: "owner-dashboard.html", admin: "admin-dashboard.html" };
         location.href = destinations[model.state.user.role];
       } catch (error) {
         showFeedback(document.querySelector("#login-message"), error.message, "error");
@@ -179,7 +262,7 @@ async function start() {
       }
     });
   } else if (page === "add-shop" || page === "edit-shop") {
-    if (!model.state.user || !["owner","admin"].includes(model.state.user.role)) { location.href = "login.html"; return; }
+    if (!model.state.user || !["owner", "admin"].includes(model.state.user.role)) { location.href = "login.html"; return; }
     let existingShop = null;
     if (page === "edit-shop") {
       const id = new URLSearchParams(location.search).get("id");
@@ -191,23 +274,32 @@ async function start() {
     view.render(existingShop);
     view.addHandler("submit", "#shop-form", async (event) => {
       event.preventDefault();
+      const button = event.target.querySelector('button[type="submit"]');
+      if (button) button.disabled = true;
       try {
         const id = page === "edit-shop" ? new URLSearchParams(location.search).get("id") : null;
         await controller.saveShop(event.target, id);
-        document.querySelector("#form-message").innerHTML = '<div class="alert alert-success">Your listing has been sent for administrator review.</div>';
+        showFeedback(document.querySelector("#form-message"), "Your listing has been sent for administrator review.", "success");
       } catch (error) {
-        document.querySelector("#form-message").innerHTML = `<div class="alert alert-error">${error.message}</div>`;
+        showFeedback(document.querySelector("#form-message"), error.message, "error");
+      } finally {
+        if (button) button.disabled = false;
       }
     });
   } else if (page === "owner" || page === "customer") {
     if (!model.state.user) { location.href = "login.html"; return; }
+    const expectedPage = model.state.user.role === "owner" ? "owner" : model.state.user.role === "customer" ? "customer" : "admin";
+    if (page !== expectedPage) { location.href = destinations[model.state.user.role]; return; }
     const dashboardLoads = page === "owner"
       ? [
           { label: "business listings", promise: model.loadOwnerShops() },
+          { label: "customer reviews", promise: model.loadOwnerReviews() },
           { label: "home-service requests", promise: model.loadOwnerRequests() }
         ]
       : [
           { label: "approved shops", promise: model.loadShops() },
+          { label: "your bookmarks", promise: model.loadBookmarks() },
+          { label: "your reviews", promise: model.loadCustomerReviews() },
           { label: "home-service requests", promise: model.loadCustomerRequests() }
         ];
     const loadResults = await Promise.allSettled(dashboardLoads.map((item) => item.promise));
@@ -229,8 +321,7 @@ async function start() {
           const currentMessage = document.querySelector(`#availability-message-${target.dataset.id}`);
           if (currentMessage) { currentMessage.textContent = "Saved"; currentMessage.classList.add("is-success"); }
         } catch (error) {
-          message.textContent = error.message;
-          message.classList.add("is-error");
+          if (message) { message.textContent = error.message; message.classList.add("is-error"); }
         }
       });
       view.addHandler("click", ".request-action", async (event, target) => {
@@ -245,6 +336,17 @@ async function start() {
           feedback.textContent = error.message;
           feedback.classList.add("is-error");
           buttons.forEach((button) => { button.disabled = false; });
+        }
+      });
+      view.addHandler("click", ".delete-shop", async (event, target) => {
+        const name = target.dataset.name || "this shop";
+        if (!window.confirm(`Delete "${name}"? This also removes its services, reviews, and home-service requests.`)) return;
+        target.disabled = true;
+        try {
+          await controller.deleteShop(target.dataset.id);
+        } catch (error) {
+          window.alert(error.message);
+          target.disabled = false;
         }
       });
     }
@@ -262,18 +364,32 @@ async function start() {
           target.disabled = false;
         }
       });
+      view.addHandler("click", ".remove-bookmark", async (event, target) => {
+        target.disabled = true;
+        try {
+          await controller.removeBookmark(target.dataset.id);
+        } catch (error) {
+          window.alert(error.message);
+          target.disabled = false;
+        }
+      });
     }
   } else if (page === "admin") {
-    if (!model.state.user || model.state.user.role !== "admin") { location.href = "login.html"; return; }
+    if (!model.state.user || model.state.user.role !== "admin") {
+      location.href = model.state.user ? destinations[model.state.user.role] : "login.html";
+      return;
+    }
     await model.loadAdmin();
     const view = new AdminView(app);
     model.subscribe((state) => view.render(state));
     view.render(model.state);
     view.addHandler("click", ".approve-shop", async (event, target) => {
-      try { await controller.approveShop(target.dataset.id); } catch (error) { alert(error.message); }
+      target.disabled = true;
+      try { await controller.approveShop(target.dataset.id); }
+      catch (error) { window.alert(error.message); target.disabled = false; }
     });
     view.addHandler("click", ".reject-shop", async (event, target) => {
-      try { await controller.rejectShop(target.dataset.id); } catch (error) { alert(error.message); }
+      try { await controller.rejectShop(target.dataset.id); } catch (error) { window.alert(error.message); }
     });
   } else if (page === "profile") {
     if (!model.state.user) { location.href = "login.html"; return; }

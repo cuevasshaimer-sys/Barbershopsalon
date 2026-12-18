@@ -84,7 +84,7 @@ export async function renderShopMap(element, shops = [], options = {}) {
     const center = hasPicker && hasSelectedLocation
       ? [selectedLatitude, selectedLongitude]
       : MATI_CENTER;
-    const map = L.map(element, { scrollWheelZoom: false }).setView(center, hasPicker && hasSelectedLocation ? 17 : 14);
+    const map = L.map(element, { scrollWheelZoom: false, zoomAnimation: false, fadeAnimation: false, markerZoomAnimation: false }).setView(center, hasPicker && hasSelectedLocation ? 17 : 14);
     mapInstances.set(element, map);
 
     let tilesLoaded = 0;

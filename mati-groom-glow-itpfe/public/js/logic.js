@@ -38,8 +38,62 @@ export function formatPeso(value) {
   return new Intl.NumberFormat("en-PH", { style: "currency", currency: "PHP" }).format(Number(value) || 0);
 }
 
+export function formatPrice(value) {
+  const amount = Number(value);
+  return `₱${new Intl.NumberFormat("en-PH", { maximumFractionDigits: 2 }).format(Number.isFinite(amount) ? amount : 0)}`;
+}
+
+export function priceRange(shop) {
+  const low = shop.lowest_price;
+  const high = shop.highest_price;
+  if (low === null || low === undefined) return "Price not listed";
+  const lowText = formatPrice(low);
+  if (high === null || high === undefined || Number(high) === Number(low)) return lowText;
+  return `${lowText} - ${formatPrice(high)}`;
+}
+
+export function formatHours(hours) {
+  const match = String(hours || "").match(/^(\d{2}):(\d{2})-(\d{2}):(\d{2})$/);
+  if (!match) return hours || "Hours not listed";
+  const to12 = (hour, minute) => {
+    const value = Number(hour);
+    const suffix = value >= 12 ? "PM" : "AM";
+    const display = value % 12 || 12;
+    return `${display}:${minute} ${suffix}`;
+  };
+  return `${to12(match[1], match[2])} – ${to12(match[3], match[4])}`;
+}
+
 export function formatDate(value) {
   return new Intl.DateTimeFormat("en-PH", { dateStyle: "medium" }).format(new Date(value));
+}
+
+export function timeAgo(value) {
+  if (!value) return "";
+  const date = new Date(value);
+  if (Number.isNaN(date.getTime())) return "";
+  const seconds = Math.max(1, Math.floor((Date.now() - date.getTime()) / 1000));
+  if (seconds < 60) return `${seconds} sec${seconds === 1 ? "" : "s"} ago`;
+  const minutes = Math.floor(seconds / 60);
+  if (minutes < 60) return `${minutes} min${minutes === 1 ? "" : "s"} ago`;
+  const hours = Math.floor(minutes / 60);
+  if (hours < 24) return `${hours} hour${hours === 1 ? "" : "s"} ago`;
+  const days = Math.floor(hours / 24);
+  if (days < 30) return `${days} day${days === 1 ? "" : "s"} ago`;
+  return formatDate(value);
+}
+
+export function initials(name, fallback = "MG") {
+  const letters = String(name || "")
+    .trim()
+    .replace(/^(TEST|DEMO)\s+/i, "")
+    .split(/\s+/)
+    .filter(Boolean)
+    .slice(0, 2)
+    .map((part) => part.charAt(0))
+    .join("")
+    .toUpperCase();
+  return letters || fallback;
 }
 
 export function escapeHtml(value = "") {

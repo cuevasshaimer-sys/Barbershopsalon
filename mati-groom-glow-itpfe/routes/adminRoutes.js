@@ -1,10 +1,12 @@
 import { Router } from "express";
 import { requireAuth } from "../middleware/authMiddleware.js";
 import { requireRole } from "../middleware/roleMiddleware.js";
-import { pendingShops, approveShop, rejectShop, adminStats, users, ownerShops, categories } from "../controllers/adminController.js";
+import { pendingShops, approveShop, rejectShop, adminStats, users, ownerShops, ownerReviews, adminActivity, categories } from "../controllers/adminController.js";
 
 const router = Router();
 router.get("/owner/shops", requireAuth, requireRole("owner","admin"), ownerShops);
+router.get("/owner/reviews", requireAuth, requireRole("owner","admin"), ownerReviews);
+router.get("/admin/activity", requireAuth, requireRole("admin"), adminActivity);
 router.get("/admin/shops/pending", requireAuth, requireRole("admin"), pendingShops);
 router.patch("/admin/shops/:id/approve", requireAuth, requireRole("admin"), approveShop);
 router.patch("/admin/shops/:id/reject", requireAuth, requireRole("admin"), rejectShop);

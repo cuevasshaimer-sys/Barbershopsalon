@@ -110,7 +110,7 @@ export async function updateOwnerRequestStatus(req, res, next) {
     connection = await pool.getConnection();
     await connection.beginTransaction();
     const [[request]] = await connection.execute(
-      `SELECT r.status FROM home_service_requests r
+      `SELECT r.status,r.response_note FROM home_service_requests r
        JOIN shops s ON s.id=r.shop_id
        WHERE r.id=? AND s.owner_id=? FOR UPDATE`,
       [req.params.id, req.session.user.id]
@@ -128,9 +128,10 @@ export async function updateOwnerRequestStatus(req, res, next) {
       return res.status(409).json({ error: "This request has already changed and cannot use that action." });
     }
 
+    const finalNote = status === "completed" && !responseNote ? request.response_note : responseNote || null;
     await connection.execute(
       "UPDATE home_service_requests SET status=?,response_note=? WHERE id=?",
-      [status, responseNote || null, req.params.id]
+      [status, finalNote, req.params.id]
     );
     await connection.commit();
     res.json({ message: `Request ${status}.`, status });

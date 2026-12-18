@@ -1,5 +1,182 @@
-.auth-page{min-height:calc(100vh - 78px);display:grid;place-items:center;padding:48px 20px}.auth-card{width:min(520px,100%);padding:38px}.auth-card h1{text-align:center}.field{display:grid;gap:7px;margin-bottom:16px}.field label{font-weight:700}.field input,.field select,.field textarea{width:100%;border:1px solid var(--border);border-radius:9px;background:var(--white);padding:13px 14px;font:inherit}.field input:focus,.field select:focus,.field textarea:focus{outline:2px solid rgba(214,183,122,.45);border-color:var(--gold)}.field-error{color:var(--danger);font-size:.85rem;min-height:1.2em}.password-row{display:flex}.password-row input{border-radius:9px 0 0 9px}.password-row button{border:1px solid var(--border);border-left:0;border-radius:0 9px 9px 0;background:var(--white);padding:0 12px}
+/* ============ Login / Register ============ */
+.auth-page-split {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  min-height: calc(100vh - 76px);
+  align-items: stretch;
+  background: var(--ivory);
+}
+.auth-story {
+  position: relative;
+  overflow: hidden;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  align-items: flex-start;
+  padding: clamp(36px, 6vw, 84px);
+  color: #fffaf2;
+  background:
+    linear-gradient(145deg, rgba(25, 16, 13, .93), rgba(54, 38, 30, .82)),
+    url("../images/hero/grooming-hero.svg") center / cover no-repeat;
+}
+.auth-story::before {
+  content: "";
+  position: absolute;
+  width: 420px;
+  height: 420px;
+  border-radius: 50%;
+  right: -150px;
+  top: -130px;
+  background: radial-gradient(circle, rgba(214, 183, 122, .36), transparent 68%);
+  pointer-events: none;
+}
+.auth-story > * { position: relative; z-index: 1; }
+.auth-story-mark {
+  width: 58px;
+  height: 58px;
+  border-radius: 50%;
+  display: inline-grid;
+  place-items: center;
+  background: var(--gold);
+  color: var(--espresso);
+  font-family: var(--heading-font);
+  font-weight: 700;
+  font-size: 1.25rem;
+  margin-bottom: 26px;
+  letter-spacing: -.02em;
+  box-shadow: 0 12px 28px rgba(0, 0, 0, .25);
+}
+.auth-story-mark span { font-size: .85em; margin-left: 1px; }
+.auth-story .eyebrow { color: var(--gold); margin-bottom: 12px; }
+.auth-story h2 {
+  font-size: clamp(2.2rem, 4.4vw, 3.6rem);
+  line-height: 1.05;
+  margin: 0 0 18px;
+  color: #fffaf2;
+}
+.auth-story p {
+  color: rgba(255, 250, 242, .8);
+  font-size: 1rem;
+  line-height: 1.7;
+  max-width: 440px;
+  margin: 0 0 26px;
+}
+.auth-story a {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  color: var(--gold);
+  font-weight: 700;
+  font-size: .9rem;
+}
+.auth-story a span { transition: transform .2s ease; }
+.auth-story a:hover span { transform: translateX(4px); }
 
-.auth-page-split{width:min(1120px,100%);margin-inline:auto;grid-template-columns:minmax(0,1fr) minmax(360px,500px);gap:clamp(28px,6vw,78px);padding-block:58px}.auth-story{min-height:520px;display:flex;flex-direction:column;justify-content:center;padding:clamp(30px,5vw,62px);border-radius:20px;color:#fffaf2;background:linear-gradient(135deg,rgba(24,18,15,.94),rgba(36,26,23,.68)),url("../images/hero/grooming-hero.svg") center/cover}.auth-story .eyebrow{color:var(--gold);margin-top:42px}.auth-story h2{font-size:clamp(2.6rem,5vw,4.2rem);margin:14px 0;letter-spacing:-.03em}.auth-story p{max-width:420px;color:rgba(255,250,242,.78)}.auth-story>a{margin-top:16px;color:var(--gold);font-weight:700}.auth-story-mark{font-family:var(--heading-font);font-size:3.4rem;line-height:1;color:var(--gold)}.auth-story-mark span{font-size:1.8rem;color:#fffaf2}.auth-page-split .auth-card{width:100%;padding:clamp(26px,4vw,42px);border-radius:18px}.auth-page-split .auth-card h1{text-align:left;font-size:2.2rem;margin:8px 0}.auth-intro{margin:0 0 25px;color:var(--muted);font-size:.93rem}.auth-submit{width:100%;margin-top:4px}.auth-switch{text-align:center;margin:20px 0 0;font-size:.9rem}.auth-switch a{color:var(--mocha)}.field-optional{color:var(--muted);font-size:.78rem;font-weight:500}.terms-field label{display:flex;align-items:flex-start;gap:10px;font-size:.88rem;font-weight:500}.terms-field input[type=checkbox]{width:auto;margin:5px 0 0;accent-color:var(--mocha)}.password-toggle{min-width:72px;color:var(--mocha);font-weight:700;cursor:pointer}.password-toggle:hover{background:#f5f0e8}.auth-card .alert{margin:0 0 12px}
-@media(max-width:820px){.auth-page-split{grid-template-columns:minmax(0,.8fr) minmax(340px,1fr);gap:26px}.auth-story{min-height:460px;padding:30px}}
-@media(max-width:640px){.auth-page{padding:30px 14px}.auth-page-split{display:block;min-height:auto}.auth-story{display:none}.auth-page-split .auth-card{max-width:520px;margin-inline:auto;padding:28px 22px}.auth-page-split .auth-card h1{font-size:1.9rem}}
+.auth-card {
+  width: min(480px, calc(100% - 48px));
+  margin: 44px auto;
+  padding: 36px;
+  align-self: center;
+  justify-self: center;
+  border-radius: 24px;
+  box-shadow: var(--shadow);
+}
+.auth-card h1 { font-size: clamp(2rem, 3vw, 2.5rem); margin: 6px 0 8px; }
+.auth-intro { color: var(--muted); font-size: .88rem; margin: 0 0 22px; line-height: 1.6; }
+.auth-card .field { margin-bottom: 14px; }
+.password-row { display: flex; gap: 8px; align-items: stretch; }
+.password-row input { flex: 1; min-width: 0; }
+.password-toggle {
+  border: 1.5px solid var(--border);
+  background: var(--cream);
+  color: var(--espresso);
+  border-radius: 12px;
+  padding: 0 14px;
+  font-weight: 600;
+  font-size: .78rem;
+  transition: border-color .2s ease, background .2s ease;
+  flex-shrink: 0;
+}
+.password-toggle:hover { border-color: var(--gold); background: var(--gold-soft); }
+.auth-submit { width: 100%; margin-top: 4px; height: 48px; }
+.auth-switch { text-align: center; font-size: .84rem; color: var(--muted); margin: 18px 0 0; }
+.auth-switch a { color: var(--mocha); font-weight: 600; }
+.auth-switch a:hover { text-decoration: underline; }
+.terms-field label {
+  display: flex;
+  align-items: flex-start;
+  gap: 8px;
+  font-weight: 500;
+  font-size: .82rem;
+  color: var(--muted);
+  line-height: 1.5;
+  cursor: pointer;
+}
+.terms-field input { width: auto !important; margin-top: 3px; flex-shrink: 0; accent-color: var(--mocha); }
+
+/* ============ Profile Page ============ */
+.profile-page {
+  padding: 56px 0 80px;
+  background: linear-gradient(180deg, #f6eee1 0%, var(--ivory) 280px);
+}
+.profile-heading { margin-bottom: 26px; }
+.profile-heading h1 { font-size: clamp(2.2rem, 4vw, 3rem); margin: 8px 0 8px; }
+.profile-heading p { margin: 0; max-width: 560px; font-size: .92rem; }
+.profile-layout {
+  display: grid;
+  grid-template-columns: minmax(0, .75fr) minmax(0, 1.25fr);
+  gap: 24px;
+  align-items: start;
+}
+.profile-summary {
+  padding: 34px 28px;
+  text-align: center;
+  background: linear-gradient(165deg, var(--espresso), #3a2a22);
+  color: #fffaf2;
+  border: 0;
+  border-radius: 24px;
+  box-shadow: var(--shadow-strong);
+}
+.profile-avatar {
+  width: 92px;
+  height: 92px;
+  border-radius: 50%;
+  margin: 0 auto 16px;
+  display: grid;
+  place-items: center;
+  background: var(--gold);
+  color: var(--espresso);
+  font-family: var(--heading-font);
+  font-size: 2rem;
+  font-weight: 700;
+  border: 4px solid rgba(255, 250, 242, .2);
+}
+.profile-summary h2 { color: #fffaf2; font-size: 1.7rem; margin: 0 0 8px; }
+.profile-role {
+  display: inline-flex;
+  padding: 6px 14px;
+  border-radius: var(--radius-pill);
+  background: rgba(214, 183, 122, .18);
+  border: 1px solid rgba(214, 183, 122, .35);
+  color: var(--gold);
+  font-size: .76rem;
+  font-weight: 700;
+}
+.profile-joined { color: rgba(255, 250, 242, .65); font-size: .78rem; margin: 12px 0 0; }
+.profile-facts {
+  margin: 22px 0 0;
+  padding-top: 18px;
+  border-top: 1px solid rgba(255, 250, 242, .14);
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  text-align: left;
+}
+.profile-facts div { display: flex; justify-content: space-between; gap: 12px; font-size: .84rem; }
+.profile-facts dt { color: rgba(255, 250, 242, .6); flex-shrink: 0; }
+.profile-facts dd { margin: 0; font-weight: 600; word-break: break-word; text-align: right; }
+.profile-form { padding: 32px; border-radius: 24px; }
+.profile-form h2 { font-size: 1.6rem; margin: 8px 0 8px; }
+.profile-form > p { font-size: .86rem; margin: 0 0 22px; }
+.profile-form .field { margin-bottom: 16px; }
+.profile-form .btn { min-width: 170px; }

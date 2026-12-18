@@ -1,713 +1,215 @@
-/* Shared, page-wide responsive safeguards */
-:root {
-  --container: 1180px;
+/* ============ Large tablets / small desktops ============ */
+@media (max-width: 1120px) {
+  .nav-menu { gap: 14px; }
+  .nav-links a { padding: 9px 12px; }
+  .footer-grid { grid-template-columns: 1.4fr repeat(3, minmax(0, 1fr)); gap: 28px; }
+  .service-entry { grid-template-columns: 1fr 1fr; }
+  .service-entry .field:first-child,
+  .service-entry .field:nth-child(2) { grid-column: span 1; }
+  .service-entry .btn-remove-service { width: 100%; }
 }
 
-html,
-body {
-  max-width: 100%;
-  overflow-x: hidden;
+@media (max-width: 1024px) {
+  .shop-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .shop-grid-3 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .stat-row { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .detail-lower { grid-template-columns: minmax(0, 1fr); }
+  .detail-side-col { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); align-items: start; }
+  .detail-side-col > *:only-child { grid-column: 1 / -1; }
+  .dashboard-shell { grid-template-columns: 224px minmax(0, 1fr); }
+  .status-thumb { width: 72px; height: 72px; }
 }
 
-main,
-section,
-.container,
-.card,
-.form-card,
-.auth-card,
-.dashboard-main,
-.profile-summary,
-.profile-form {
-  min-width: 0;
-}
-
-img,
-svg,
-canvas,
-iframe,
-video {
-  max-width: 100%;
-}
-
-input,
-select,
-textarea,
-button {
-  max-width: 100%;
-}
-
-.nav-inner,
-.brand,
-.nav-links,
-.footer-grid,
-.footer-column,
-.locator-result,
-.directory-card,
-.admin-review-card,
-.appointment-card,
-.owner-request-card {
-  min-width: 0;
-}
-
-.brand,
-.locator-result h3,
-.directory-card h2,
-.directory-address,
-.admin-review-main,
-.appointment-facts,
-.profile-summary,
-.profile-form,
-.footer-column a {
-  overflow-wrap: anywhere;
-}
-
-.btn,
-.nav-links a,
-.nav-logout,
-.availability-pill,
-.request-status {
-  max-width: 100%;
-}
-
-.nav-links {
-  flex-wrap: wrap;
-  justify-content: flex-end;
-}
-
-@media (max-width: 1000px) {
-  .container {
-    width: min(var(--container), calc(100% - 32px));
-  }
-
-  .grid-3 {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-  }
-
-  .hero-layout {
-    grid-template-columns: minmax(0, 1fr) 320px;
-    gap: 24px;
-  }
-
-  .locator-layout,
-  .directory-layout {
-    grid-template-columns: minmax(290px, .9fr) minmax(0, 1.1fr);
-  }
-
-  .locator-map {
-    height: 400px;
-  }
-
-  .directory-map {
-    height: 60vh;
-  }
-
-  .locator-filters {
-    flex-wrap: wrap;
-  }
-
-  .locator-filters input[type="search"] {
-    flex-basis: 100%;
-  }
-
-  .profile-layout {
-    grid-template-columns: 1fr;
-  }
-
-  .profile-summary {
-    display: grid;
-    grid-template-columns: auto 1fr;
-    column-gap: 18px;
-    text-align: left;
-    align-items: center;
-  }
-
-  .profile-avatar {
-    grid-row: span 3;
-    margin: 0;
-  }
-
-  .profile-facts {
-    grid-column: 1 / -1;
-  }
-}
-
+/* ============ Tablet ============ */
 @media (max-width: 900px) {
-  .detail-grid {
-    grid-template-columns: 1fr;
-  }
-
-  .dashboard {
-    grid-template-columns: 1fr;
-  }
-
-  .sidebar {
-    display: flex;
-    gap: 8px;
-    overflow-x: auto;
-    padding: 14px 16px;
-  }
-
-  .sidebar a {
-    flex: 0 0 auto;
-    white-space: nowrap;
-  }
-
-  .stat-grid,
-  .dashboard-stat-grid {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-  }
-
-  .footer-grid {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-  }
-
-  .footer-about {
-    grid-column: 1 / -1;
-  }
-
-  .auth-page-split {
-    grid-template-columns: minmax(0, .8fr) minmax(340px, 1fr);
-  }
-}
-
-@media (max-width: 760px) {
-  .hero-layout {
-    grid-template-columns: 1fr;
-    padding-block: 62px;
-  }
-
-  .hero-aside {
-    display: none;
-  }
-
-  .hero-map-panel {
-    order: -1;
-  }
-
-  .hero-map-panel .locator-map {
-    height: 320px;
-  }
-
-  .locator-layout,
-  .directory-layout,
-  .customer-map-layout {
-    grid-template-columns: 1fr;
-  }
-
-  .directory-map-panel {
-    position: static;
-  }
-
-  .directory-map {
-    height: 380px;
-    min-height: 300px;
-  }
-
-  .admin-review-card {
-    grid-template-columns: 1fr;
-  }
-
-  .admin-review-actions {
-    flex-direction: row;
-    justify-content: flex-start;
-  }
-
-  .shops-heading,
-  .locator-heading {
-    align-items: flex-start;
-  }
-
-  .shops-heading {
-    flex-direction: column;
-  }
-
-  .result-count {
-    align-self: flex-start;
-  }
-
-  .owner-callout-inner {
-    align-items: flex-start;
-    flex-direction: column;
-  }
-
-  .dashboard-main {
-    padding: 26px 20px;
-  }
-
-  .appointment-facts {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-  }
-
-  .dashboard-map {
-    height: 380px;
-  }
-
-  .section-heading-row {
-    align-items: flex-start;
-    flex-direction: column;
-  }
-}
-
-@media (max-width: 640px) {
-  .container {
-    width: min(var(--container), calc(100% - 24px));
-  }
-
-  .section {
-    padding: 54px 0;
-  }
-
-  .nav-toggle {
-    display: block;
-  }
-
-  .brand {
-    max-width: calc(100% - 48px);
-  }
-
-  .brand > span:last-child {
-    min-width: 0;
-  }
-
-  .nav-links {
-    display: none;
+  .nav-toggle { display: inline-flex; }
+  .nav-menu {
     position: absolute;
-    top: 78px;
+    top: 100%;
     left: 0;
     right: 0;
+    display: none;
+    flex-direction: column;
+    align-items: stretch;
+    gap: 14px;
     background: var(--ivory);
     border-bottom: 1px solid var(--border);
-    box-shadow: 0 12px 24px rgba(36, 26, 23, .08);
-    padding: 14px 24px 18px;
-    flex-direction: column;
-    align-items: stretch;
+    padding: 18px 20px 22px;
+    box-shadow: var(--shadow);
+    margin-left: 0;
+    max-height: calc(100vh - 76px);
+    overflow-y: auto;
   }
+  .nav-menu.open { display: flex; }
+  .nav-links { flex-direction: column; align-items: stretch; gap: 2px; }
+  .nav-links a { padding: 12px 14px; font-size: .92rem; }
+  .nav-auth { flex-wrap: wrap; padding-top: 4px; border-top: 1px solid var(--border); padding-top: 14px; }
+  .nav-auth .nav-pill { flex: 1 1 160px; }
 
-  .nav-links.open {
-    display: flex;
-  }
+  .footer-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 30px 24px; }
+  .footer-about { grid-column: 1 / -1; }
+  .footer-about p { max-width: 520px; }
 
-  .nav-links a,
-  .nav-logout {
-    width: 100%;
-    text-align: left;
-  }
+  .hero { padding: 76px 0 100px; border-radius: 0 0 32px 32px; }
+  .map-showcase { grid-template-columns: minmax(0, 1fr); }
+  .map-showcase-panel { min-height: 0; }
+  .locator-map-large { height: 420px; min-height: 420px; flex: none; }
+  .about-layout { grid-template-columns: minmax(0, 1fr); }
+  .about-art { max-width: 620px; }
+  .contact-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
 
-  .nav-links .nav-join {
-    text-align: center;
-  }
+  .detail-top { grid-template-columns: minmax(0, 1fr); }
+  .reviews-layout { grid-template-columns: minmax(0, 1fr); }
+  .detail-side-col { grid-template-columns: minmax(0, 1fr); }
+  .review-form, .review-cta { max-width: none; }
 
-  .grid-3,
-  .grid-2,
-  .form-grid,
-  .service-fields,
-  .home-service-options {
-    grid-template-columns: 1fr;
-  }
+  .auth-page-split { grid-template-columns: minmax(0, 1fr); min-height: 0; }
+  .auth-story { padding: 46px 28px 50px; }
+  .auth-story h2 { font-size: clamp(2rem, 6vw, 2.6rem); }
+  .auth-story p { margin-bottom: 18px; }
+  .auth-card { margin: 30px auto 44px; }
 
-  .hero {
-    min-height: 0;
-    background-position: 62% center;
-  }
+  .profile-layout { grid-template-columns: minmax(0, 1fr); }
+  .profile-page { padding: 40px 0 64px; }
 
-  .hero-layout {
-    padding-block: 58px;
-  }
-
-  .hero-map-panel .locator-map {
-    height: 280px;
-  }
-
-  .hero h1 {
-    font-size: clamp(2.65rem, 13vw, 4rem);
-  }
-
-  .search-shell {
-    align-items: stretch;
-    flex-direction: column;
-    border-radius: 12px;
-    padding: 8px;
-    margin-top: 22px;
-  }
-
-  .search-shell input {
-    min-width: 0;
-    padding: 12px;
-  }
-
-  .search-shell .btn {
-    width: 100%;
-  }
-
-  .locator-section {
-    padding-top: 52px;
-  }
-
-  .locator-heading {
-    flex-direction: column;
-  }
-
-  .locator-heading .btn {
-    align-self: stretch;
-  }
-
-  .locator-results {
-    padding-inline: 16px;
-  }
-
-  .map-panel-header {
-    font-size: .64rem;
-  }
-
-  .map-panel-header small {
-    font-size: .72rem;
-  }
-
-  .locator-map {
-    height: 330px;
-  }
-
-  .locator-layout .map-panel {
-    order: -1;
-  }
-
-  .locator-result-foot {
-    align-items: flex-start;
-    flex-direction: column;
-    gap: 3px;
-  }
-
-  .service-intro .section-title {
-    text-align: left;
-  }
-
-  .category-card {
-    min-height: 250px;
-    padding: 24px;
-  }
-
-  .owner-callout-inner {
-    padding: 28px 23px;
-  }
-
-  .owner-callout-inner h2 {
-    font-size: 1.9rem;
-  }
-
-  .owner-callout-inner .btn {
-    width: 100%;
-  }
-
-  .locator-filters {
-    align-items: stretch;
-    flex-direction: column;
-  }
-
-  .locator-filters input[type="search"],
-  .locator-filters select,
-  .locator-filters .btn {
-    width: 100%;
-    min-height: 44px;
-  }
-
-  .availability-filter {
-    padding: 7px;
-  }
-
-  .directory-map {
-    height: 330px;
-  }
-
-  .directory-card {
-    padding: 17px;
-  }
-
-  .directory-meta {
-    align-items: flex-start;
-    flex-direction: column;
-    gap: 7px;
-  }
-
-  .detail-section {
-    padding: 21px;
-  }
-
-  .detail-shop-heading {
-    flex-direction: column;
-  }
-
-  .detail-info {
+  .dashboard-shell { grid-template-columns: minmax(0, 1fr); min-height: 0; }
+  .sidebar {
     position: static;
-  }
-
-  .location-map {
-    height: 300px;
-  }
-
-  .form-card {
-    padding: 22px 18px;
-  }
-
-  .hours-fields {
-    grid-template-columns: 1fr 1fr;
-  }
-
-  .service-entry {
-    grid-template-columns: 1fr 1fr;
-    gap: 8px;
-  }
-
-  .service-entry .field:first-child,
-  .service-entry .field:nth-child(2) {
-    grid-column: span 2;
-  }
-
-  .service-entry .btn-remove-service {
-    justify-self: start;
-  }
-
-  .admin-review-details {
-    grid-template-columns: 1fr;
-  }
-
-  .admin-section-heading,
-  .dashboard-heading {
-    align-items: flex-start;
-    flex-direction: column;
-  }
-
-  .admin-review-actions {
-    flex-direction: column;
-  }
-
-  .admin-review-actions .btn {
-    width: 100%;
-  }
-
-  .stat-grid {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-  }
-
-  .table-wrap {
-    margin-inline: -4px;
-  }
-
-  .table-wrap table {
-    min-width: 700px;
-  }
-
-  .profile-page {
-    padding-block: 42px;
-  }
-
-  .profile-layout {
+    height: auto;
+    padding: 18px 20px;
     gap: 14px;
+    overflow: visible;
   }
-
-  .profile-summary,
-  .profile-form {
-    padding: 22px;
-  }
-
-  .profile-summary {
-    grid-template-columns: 58px minmax(0, 1fr);
-    column-gap: 13px;
-  }
-
-  .profile-avatar {
-    width: 58px;
-    height: 58px;
-    font-size: 1.35rem;
-  }
-
-  .profile-summary h2 {
-    font-size: 1.18rem;
-  }
-
-  .profile-role {
-    justify-self: start;
-  }
-
-  .profile-facts {
-    margin-top: 15px;
-  }
-
-  .dashboard-stat-grid {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-  }
-
-  .dashboard .stat {
-    padding: 16px;
-  }
-
-  .dashboard .stat strong {
-    font-size: 1.65rem;
-  }
-
-  .appointment-card,
-  .owner-request-card {
-    padding: 17px;
-  }
-
-  .appointment-card-heading {
-    flex-direction: column;
-  }
-
-  .appointment-facts {
-    grid-template-columns: 1fr;
-    gap: 11px;
-  }
-
-  .appointment-actions,
-  .request-response-actions {
-    align-items: stretch;
-    flex-direction: column;
-  }
-
-  .appointment-actions .btn,
-  .request-response-actions .btn {
-    width: 100%;
-  }
-
-  .dashboard-main {
-    padding-inline: 16px;
-  }
-
-  .dashboard-section {
-    margin-top: 32px;
-  }
-
-  .dashboard-map {
-    height: 330px;
-  }
-
-  .auth-page {
-    padding: 30px 14px;
-  }
-
-  .auth-page-split {
-    display: block;
-  }
-
-  .auth-story {
-    display: none;
-  }
-
-  .auth-page-split .auth-card {
-    max-width: 520px;
-    margin-inline: auto;
-    padding: 28px 22px;
-  }
-
-  .auth-page-split .auth-card h1 {
-    font-size: 1.9rem;
-  }
-
-  .footer-grid {
-    grid-template-columns: 1fr 1fr;
-  }
-
-  .footer-bottom {
-    align-items: flex-start;
-    flex-direction: column;
-  }
+  .sidebar-profile { padding: 0 0 12px; }
+  .sidebar-nav { flex-direction: row; flex-wrap: wrap; gap: 6px; flex: none; }
+  .sidebar-nav a { width: auto; padding: 9px 12px; font-size: .8rem; gap: 7px; border: 1px solid rgba(255, 250, 242, .1); }
+  .sidebar-nav a em { margin-left: 2px; min-width: 20px; height: 20px; }
+  .sidebar-footer { flex-direction: row; flex-wrap: wrap; gap: 6px; padding-top: 12px; }
+  .sidebar-footer a, .sidebar-logout { width: auto; padding: 9px 12px; font-size: .8rem; border: 1px solid rgba(255, 250, 242, .1); }
+  .dashboard-main { padding: 28px 20px 52px; }
+  .dash-two-col { grid-template-columns: minmax(0, 1fr); }
+  .form-page { padding: 36px 0 64px; }
+  .form-card { padding: 26px 22px; }
 }
 
-@media (max-width: 480px) {
-  .navbar {
-    height: 68px;
-  }
+/* ============ Mobile ============ */
+@media (max-width: 720px) {
+  .container { width: min(var(--container), calc(100% - 32px)); }
+  .section { padding: 56px 0; }
+  .section-title { margin-bottom: 26px; }
+  .section-title h2 { font-size: clamp(1.8rem, 7vw, 2.3rem); }
 
-  .nav-links {
-    top: 68px;
+  .hero {
+    padding: 60px 0 74px;
+    background:
+      linear-gradient(180deg, rgba(25, 16, 13, .95) 0%, rgba(36, 26, 23, .86) 55%, rgba(45, 32, 26, .74) 100%),
+      url("../images/hero/grooming-hero.svg") center / cover no-repeat;
   }
+  .hero h1 { font-size: clamp(2.55rem, 12vw, 3.4rem); }
+  .hero-sub { font-size: 1.08rem; }
+  .hero-search { padding-left: 16px; margin-bottom: 28px; }
+  .hero-features { flex-direction: column; gap: 14px; }
+  .hero-feature { min-width: 0; }
 
-  .brand-mark {
-    width: 38px;
-    height: 38px;
-  }
+  .shop-grid, .shop-grid-3 { grid-template-columns: minmax(0, 1fr); gap: 18px; }
+  .category-pills { gap: 8px; margin-bottom: 24px; }
+  .category-pill { padding: 9px 15px; font-size: .8rem; }
 
-  .brand {
-    font-size: 1.05rem;
-  }
+  .page-hero { padding: 46px 0 40px; }
+  .page-hero h1 { font-size: clamp(1.95rem, 9vw, 2.5rem); }
+  .shops-content { padding-top: 30px; }
+  .filter-card { padding: 12px; gap: 10px; }
+  .filter-search { flex-basis: 100%; }
+  .filter-card .filter-select { flex: 1 1 140px; }
+  .filter-select select { width: 100%; }
+  .availability-filter { flex: 1 1 100%; padding: 2px 4px; }
+  .filter-card .btn { flex: 1 1 100%; }
 
-  .grid,
-  .grid-2,
-  .grid-3,
-  .stat-grid,
-  .dashboard-stat-grid {
-    grid-template-columns: 1fr;
-  }
+  .contact-grid { grid-template-columns: minmax(0, 1fr); }
+  .about-points { grid-template-columns: minmax(0, 1fr); }
+  .about-actions .btn { flex: 1 1 auto; }
+  .map-side-panel { padding: 22px 18px; }
+  .locator-map-large { height: 360px; min-height: 360px; }
+  .map-panel-header { padding: 12px 14px; font-size: .66rem; }
 
-  .hero h1 {
-    font-size: clamp(2.25rem, 12vw, 3.2rem);
-  }
+  .detail-crumb-row { padding-top: 18px; }
+  .detail-info { padding: 22px 18px; }
+  .detail-gallery { padding: 10px; }
+  .detail-block { padding: 22px 18px; }
+  .detail-actions .btn { flex: 1 1 auto; }
+  .service-price { font-size: 1rem; }
+  .review-grid { grid-template-columns: minmax(0, 1fr); }
 
-  .hero-layout,
-  .locator-section {
-    padding-block: 42px;
-  }
+  .footer { padding: 48px 0 22px; }
+  .footer-grid { grid-template-columns: minmax(0, 1fr); gap: 26px; padding-bottom: 30px; }
+  .footer-about { grid-column: auto; }
+  .footer-bottom { font-size: .74rem; }
 
-  .hero-map-panel .locator-map,
-  .directory-map,
-  .locator-map,
-  .dashboard-map,
-  .location-map {
-    height: 280px;
-  }
+  .auth-story { padding: 36px 22px 40px; }
+  .auth-story-mark { width: 48px; height: 48px; font-size: 1.05rem; margin-bottom: 18px; }
+  .auth-card { width: calc(100% - 28px); margin: 22px auto 36px; padding: 26px 20px; }
+  .auth-card h1 { font-size: 1.95rem; }
 
-  .hours-fields {
-    grid-template-columns: 1fr;
-  }
+  .profile-summary { padding: 28px 22px; }
+  .profile-form { padding: 24px 20px; }
+  .profile-form .btn { width: 100%; }
 
-  .service-entry {
-    grid-template-columns: 1fr;
-  }
+  .dashboard-main { padding: 24px 16px 46px; }
+  .dashboard-content { gap: 24px; }
+  .dashboard-heading h1 { font-size: clamp(1.9rem, 8vw, 2.4rem); }
+  .dashboard-heading > .btn { width: 100%; }
+  .dash-panel { padding: 20px 16px; }
+  .stat-row { gap: 12px; }
+  .stat-card { padding: 14px; gap: 10px; }
+  .stat-icon { width: 40px; height: 40px; border-radius: 12px; }
+  .stat-copy strong { font-size: 1.55rem; }
+  .stat-copy span { font-size: .66rem; }
+  .status-card { flex-direction: column; }
+  .status-thumb { width: 100%; height: 132px; border-radius: 12px; }
+  .bookmark-grid { grid-template-columns: minmax(0, 1fr); }
+  .bookmark-item { flex-direction: column; }
+  .bookmark-thumb { width: 100%; height: 150px; }
+  .appointment-facts { grid-template-columns: minmax(0, 1fr); }
+  .admin-review-main { flex-direction: column; }
+  .admin-review-thumb { width: 100%; height: 165px; }
+  .admin-review-details { grid-template-columns: minmax(0, 1fr); }
+  .activity-item { flex-wrap: wrap; }
+  .activity-item time { width: 100%; padding-left: 48px; margin-top: -6px; }
 
-  .service-entry .field:first-child,
-  .service-entry .field:nth-child(2) {
-    grid-column: auto;
-  }
+  .form-page { padding: 28px 0 56px; }
+  .form-card { padding: 22px 16px; gap: 14px; }
+  .form-grid, .home-service-options { grid-template-columns: minmax(0, 1fr); }
+  .hours-fields { grid-template-columns: 1fr 1fr; }
+  .service-entry { grid-template-columns: minmax(0, 1fr); }
+  .location-map { height: 300px; }
+  .form-card .form-actions .btn { width: 100%; }
+}
 
-  .profile-summary {
-    grid-template-columns: 52px minmax(0, 1fr);
-  }
+@media (max-width: 560px) {
+  .brand-name { font-size: 1.06rem; }
+  .brand-mark { width: 38px; height: 38px; }
+  .nav-inner { height: 70px; }
+  .sidebar { top: 70px; }
+  .dashboard-map { height: 320px; }
+  .footer-bottom { flex-direction: column; align-items: flex-start; gap: 8px; }
+  .gallery-caption { padding-top: 10px; }
+  .home-service-summary { grid-template-columns: minmax(0, 1fr); }
+  .review-form, .review-cta { padding: 16px; }
+  .block-head { align-items: center; }
+}
 
-  .profile-avatar {
-    width: 52px;
-    height: 52px;
-  }
+@media (max-width: 420px) {
+  .stat-row { grid-template-columns: minmax(0, 1fr); }
+  .auth-story a { width: 100%; }
+  .hero-search { gap: 6px; padding-left: 14px; }
+  .hero-search-btn { width: 42px; height: 42px; }
+}
 
-  .form-actions,
-  .section-heading-row,
-  .appointment-card-heading,
-  .appointment-actions,
-  .request-response-actions {
-    align-items: stretch;
-  }
-
-  .form-actions {
-    flex-direction: column;
-  }
-
-  .form-actions .btn,
-  .dashboard-heading .btn {
-    width: 100%;
-  }
-
-  .footer-grid {
-    grid-template-columns: 1fr;
-  }
-
-  .footer-about {
-    grid-column: auto;
-  }
-
-  .password-row input {
-    min-width: 0;
-  }
-
-  .password-toggle {
-    min-width: 64px;
+@media (prefers-reduced-motion: reduce) {
+  html { scroll-behavior: auto; }
+  *, *::before, *::after {
+    animation-duration: .01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: .01ms !important;
   }
 }

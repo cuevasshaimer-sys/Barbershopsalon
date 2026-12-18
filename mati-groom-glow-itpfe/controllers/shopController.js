@@ -5,7 +5,11 @@ export async function listShops(req, res, next) {
     const { search = "", category = "", sort = "newest", availableOnly = "" } = req.query;
     const where = ["s.status = 'approved'"];
     const params = [];
-    if (search.trim()) { where.push("(s.name LIKE ? OR s.description LIKE ?)"); params.push(`%${search.trim()}%`, `%${search.trim()}%`); }
+    if (search.trim()) {
+      const like = `%${search.trim()}%`;
+      where.push("(s.name LIKE ? OR s.description LIKE ? OR s.address LIKE ? OR s.barangay LIKE ? OR EXISTS (SELECT 1 FROM services sv WHERE sv.shop_id=s.id AND sv.name LIKE ?))");
+      params.push(like, like, like, like, like);
+    }
     if (category) { where.push("c.name = ?"); params.push(category); }
     if (availableOnly === "1") where.push("s.available_chairs > 0");
     const order = sort === "name" ? "s.name ASC" : "s.created_at DESC";
@@ -15,7 +19,9 @@ export async function listShops(req, res, next) {
               s.home_service_available,s.home_service_area,s.home_service_fee,
               s.created_at, COALESCE(AVG(r.rating),0) AS average_rating,
               COUNT(DISTINCT r.id) AS review_count,
-              (SELECT MIN(service.price) FROM services service WHERE service.shop_id=s.id) AS lowest_price
+              (SELECT MIN(service.price) FROM services service WHERE service.shop_id=s.id) AS lowest_price,
+              (SELECT MAX(service.price) FROM services service WHERE service.shop_id=s.id) AS highest_price,
+              (SELECT image_path FROM shop_images WHERE shop_id=s.id ORDER BY id LIMIT 1) AS image_path
        FROM shops s JOIN categories c ON c.id=s.category_id
        LEFT JOIN reviews r ON r.shop_id=s.id
        WHERE ${where.join(" AND ")}
@@ -39,7 +45,16 @@ export async function getShop(req, res, next) {
       `SELECT r.*,u.name AS reviewer_name FROM reviews r JOIN users u ON u.id=r.user_id
        WHERE r.shop_id=? ORDER BY r.created_at DESC`, [req.params.id]
     );
-    res.json({ shop: { ...rows[0], services, reviews } });
+    const [images] = await pool.execute("SELECT id,image_path FROM shop_images WHERE shop_id=? ORDER BY id", [req.params.id]);
+    let bookmarked = false;
+    if (req.session?.user?.role === "customer") {
+      const [[row]] = await pool.execute(
+        "SELECT 1 AS saved FROM bookmarks WHERE user_id=? AND shop_id=?",
+        [req.session.user.id, req.params.id]
+      );
+      bookmarked = Boolean(row);
+    }
+    res.json({ shop: { ...rows[0], services, reviews, images, bookmarked } });
   } catch (error) { next(error); }
 }
 

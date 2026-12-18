@@ -4,7 +4,9 @@ export class Model {
   constructor() {
     this.state = {
       user: null, shops: [], shopsLoaded: false, shop: null, shopFilters: {},
-      stats: null, pendingShops: [], ownerShops: [], customerRequests: [], ownerRequests: []
+      stats: null, pendingShops: [], adminUsers: [], adminActivity: { shops: [], reviews: [], requests: [] },
+      ownerShops: [], ownerReviews: [], customerRequests: [], ownerRequests: [],
+      bookmarks: [], customerReviews: []
     };
     this.subscribers = [];
   }
@@ -12,24 +14,32 @@ export class Model {
   notify() { this.subscribers.forEach((callback) => callback(this.state)); }
   async loadMe() { const data = await api("/auth/me"); this.state.user = data.user; this.notify(); }
   async loadShops(filters = {}) {
-    const params = new URLSearchParams(filters);
-    const data = await api(`/shops?${params}`);
+    const params = new URLSearchParams();
+    for (const [key, value] of Object.entries(filters)) {
+      if (value !== undefined && value !== null && value !== "") params.set(key, value);
+    }
+    const query = params.toString();
+    const data = await api(`/shops${query ? `?${query}` : ""}`);
     this.state.shops = data.shops;
     this.state.shopsLoaded = true;
     this.state.shopFilters = { ...filters };
     this.notify();
   }
-  async loadShop(id) { const data = await api(`/shops/${id}`); this.state.shop = data.shop; this.notify(); }
+  async loadShop(id) { const data = await api(`/shops/${encodeURIComponent(id)}`); this.state.shop = data.shop; this.notify(); }
   async register(payload) { return api("/auth/register", { method: "POST", body: JSON.stringify(payload) }); }
   async login(payload) { const data = await api("/auth/login", { method: "POST", body: JSON.stringify(payload) }); this.state.user = data.user; this.notify(); return data; }
   async logout() { await api("/auth/logout", { method: "POST", body: "{}" }); this.state.user = null; this.notify(); }
   async saveShop(payload, id = null) {
-    return api(id ? `/shops/${id}` : "/shops", { method: id ? "PUT" : "POST", body: JSON.stringify(payload) });
+    return api(id ? `/shops/${encodeURIComponent(id)}` : "/shops", { method: id ? "PUT" : "POST", body: JSON.stringify(payload) });
+  }
+  async deleteShop(id) {
+    return api(`/shops/${encodeURIComponent(id)}`, { method: "DELETE" });
   }
   async updateShopAvailability(id, availableChairs) {
-    return api(`/shops/${id}/availability`, { method: "PATCH", body: JSON.stringify({ availableChairs }) });
+    return api(`/shops/${encodeURIComponent(id)}/availability`, { method: "PATCH", body: JSON.stringify({ availableChairs }) });
   }
   async loadOwnerShops() { const data = await api("/owner/shops"); this.state.ownerShops = data.shops; this.notify(); }
+  async loadOwnerReviews() { const data = await api("/owner/reviews"); this.state.ownerReviews = data.reviews; this.notify(); }
   async loadCustomerRequests() {
     const data = await api("/customer/home-service-requests");
     this.state.customerRequests = data.requests;
@@ -39,6 +49,26 @@ export class Model {
     const data = await api("/owner/home-service-requests");
     this.state.ownerRequests = data.requests;
     this.notify();
+  }
+  async loadBookmarks() {
+    const data = await api("/customer/bookmarks");
+    this.state.bookmarks = data.shops;
+    this.notify();
+  }
+  async loadCustomerReviews() {
+    const data = await api("/customer/reviews");
+    this.state.customerReviews = data.reviews;
+    this.notify();
+  }
+  async setBookmark(id, bookmarked) {
+    return api(`/shops/${encodeURIComponent(id)}/bookmark`, {
+      method: bookmarked ? "POST" : "DELETE",
+      ...(bookmarked ? { body: "{}" } : {})
+    });
+  }
+  async removeBookmark(id) {
+    await this.setBookmark(id, false);
+    await this.loadBookmarks();
   }
   async createHomeServiceRequest(payload) {
     return api("/home-service-requests", { method: "POST", body: JSON.stringify(payload) });
@@ -50,13 +80,17 @@ export class Model {
     return api(`/customer/home-service-requests/${encodeURIComponent(id)}/cancel`, { method: "PATCH", body: "{}" });
   }
   async loadAdmin() {
-    const [stats, pending] = await Promise.all([api("/admin/stats"), api("/admin/shops/pending")]);
+    const [stats, pending, users, activity] = await Promise.all([
+      api("/admin/stats"), api("/admin/shops/pending"), api("/admin/users"), api("/admin/activity")
+    ]);
     this.state.stats = stats.stats;
     this.state.pendingShops = pending.shops;
+    this.state.adminUsers = users.users;
+    this.state.adminActivity = activity.activity;
     this.notify();
   }
-  async approveShop(id) { return api(`/admin/shops/${id}/approve`, { method: "PATCH", body: "{}" }); }
-  async rejectShop(id, reason) { return api(`/admin/shops/${id}/reject`, { method: "PATCH", body: JSON.stringify({ reason }) }); }
+  async approveShop(id) { return api(`/admin/shops/${encodeURIComponent(id)}/approve`, { method: "PATCH", body: "{}" }); }
+  async rejectShop(id, reason) { return api(`/admin/shops/${encodeURIComponent(id)}/reject`, { method: "PATCH", body: JSON.stringify({ reason }) }); }
   async createReview(payload) { return api("/reviews", { method: "POST", body: JSON.stringify(payload) }); }
   async updateProfile(payload) {
     const data = await api("/users/me", { method: "PUT", body: JSON.stringify(payload) });

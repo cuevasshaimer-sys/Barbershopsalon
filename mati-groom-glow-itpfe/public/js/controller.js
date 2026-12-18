@@ -1,5 +1,5 @@
 import { Model } from "./model.js";
-import { validateEmail, validatePassword, validateRequiredShopFields, validateServicePrice, validateRating } from "./logic.js";
+import { validateEmail, validatePassword, validateRequiredShopFields, validateServicePrice, validateRating, validateReviewComment } from "./logic.js";
 
 export class Controller {
   constructor(model) { this.model = model; }
@@ -99,7 +99,24 @@ export class Controller {
     const data = new FormData(form);
     const rating = Number(data.get("rating"));
     validateRating(rating);
-    return this.model.createReview({ shopId, rating, comment: data.get("comment") });
+    const comment = String(data.get("comment") || "");
+    validateReviewComment(comment);
+    return this.model.createReview({ shopId, rating, comment });
+  }
+  async deleteShop(id) {
+    await this.model.deleteShop(id);
+    await Promise.allSettled([
+      this.model.loadOwnerShops(),
+      this.model.loadOwnerReviews(),
+      this.model.loadOwnerRequests()
+    ]);
+  }
+  async toggleBookmark(id, shouldSave) {
+    await this.model.setBookmark(id, shouldSave);
+    await this.model.loadShop(id);
+  }
+  async removeBookmark(id) {
+    await this.model.removeBookmark(id);
   }
   async approveShop(id) { await this.model.approveShop(id); await this.model.loadAdmin(); }
   async rejectShop(id) {

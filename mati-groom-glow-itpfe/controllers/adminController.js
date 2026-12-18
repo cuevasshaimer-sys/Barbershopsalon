@@ -3,8 +3,13 @@ import { pool } from "../config/database.js";
 export async function ownerShops(req, res, next) {
   try {
     const [rows] = await pool.execute(
-      `SELECT s.*,c.name AS category FROM shops s JOIN categories c ON c.id=s.category_id
-       WHERE s.owner_id=? ORDER BY s.created_at DESC`, [req.session.user.id]);
+      `SELECT s.*,c.name AS category,
+              COALESCE(AVG(r.rating),0) AS average_rating,
+              COUNT(DISTINCT r.id) AS review_count,
+              (SELECT image_path FROM shop_images WHERE shop_id=s.id ORDER BY id LIMIT 1) AS image_path
+       FROM shops s JOIN categories c ON c.id=s.category_id
+       LEFT JOIN reviews r ON r.shop_id=s.id
+       WHERE s.owner_id=? GROUP BY s.id,c.name ORDER BY s.created_at DESC`, [req.session.user.id]);
     const [services] = await pool.execute(
       `SELECT services.* FROM services JOIN shops ON shops.id=services.shop_id
        WHERE shops.owner_id=? ORDER BY services.name`, [req.session.user.id]);
@@ -14,6 +19,34 @@ export async function ownerShops(req, res, next) {
       servicesByShop.get(service.shop_id).push(service);
     }
     res.json({ shops: rows.map((shop) => ({ ...shop, services: servicesByShop.get(shop.id) || [] })) });
+  } catch (error) { next(error); }
+}
+
+export async function ownerReviews(req, res, next) {
+  try {
+    const [reviews] = await pool.execute(
+      `SELECT r.id,r.rating,r.comment,r.created_at,s.id AS shop_id,s.name AS shop_name,u.name AS reviewer_name
+       FROM reviews r JOIN shops s ON s.id=r.shop_id JOIN users u ON u.id=r.user_id
+       WHERE s.owner_id=? ORDER BY r.created_at DESC LIMIT 12`, [req.session.user.id]);
+    res.json({ reviews });
+  } catch (error) { next(error); }
+}
+
+export async function adminActivity(req, res, next) {
+  try {
+    const [shops] = await pool.execute(
+      `SELECT s.id,s.name,s.status,s.created_at,c.name AS category,u.name AS owner_name
+       FROM shops s JOIN categories c ON c.id=s.category_id JOIN users u ON u.id=s.owner_id
+       ORDER BY s.created_at DESC LIMIT 5`);
+    const [reviews] = await pool.execute(
+      `SELECT r.id,r.rating,r.created_at,s.name AS shop_name,u.name AS reviewer_name
+       FROM reviews r JOIN shops s ON s.id=r.shop_id JOIN users u ON u.id=r.user_id
+       ORDER BY r.created_at DESC LIMIT 5`);
+    const [requests] = await pool.execute(
+      `SELECT r.id,r.service_name,r.status,r.created_at,s.name AS shop_name,u.name AS customer_name
+       FROM home_service_requests r JOIN shops s ON s.id=r.shop_id JOIN users u ON u.id=r.customer_id
+       ORDER BY r.created_at DESC LIMIT 5`);
+    res.json({ activity: { shops, reviews, requests } });
   } catch (error) { next(error); }
 }
 

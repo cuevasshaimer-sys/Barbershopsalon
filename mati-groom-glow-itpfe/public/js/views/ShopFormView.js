@@ -20,7 +20,13 @@ export class ShopFormView extends View {
     const homeServiceEnabled = Number(shop?.home_service_available) === 1;
     const hasLocation = shop?.latitude !== null && shop?.latitude !== undefined &&
       shop?.longitude !== null && shop?.longitude !== undefined;
-    super.render(`<main class="section"><div class="container"><span class="eyebrow">For local business owners</span><h1>${shop ? "Update your listing" : "List your barbershop or salon"}</h1><p class="muted">Share your services and location. Changes are checked by an administrator before appearing publicly.</p>
+    super.render(`<main class="section form-page"><div class="container">
+      <div class="form-page-head">
+        <a class="back-link" href="owner-dashboard.html">← Back to dashboard</a>
+        <span class="eyebrow">For local business owners</span>
+        <h1>${shop ? "Update your listing" : "List your barbershop or salon"}</h1>
+        <p class="muted">Share your services and location. Changes are checked by an administrator before appearing publicly.</p>
+      </div>
       <form id="shop-form" class="card form-card">
         <div class="form-grid">
           <div class="field"><label for="shop-name">Business name</label><input id="shop-name" name="name" value="${escapeHtml(shop?.name || "")}" required maxlength="160"></div>

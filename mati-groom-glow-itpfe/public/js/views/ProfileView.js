@@ -21,9 +21,11 @@ export class ProfileView extends View {
       .join("")
       .toUpperCase();
     const joinedDate = user.created_at ? formatDate(user.created_at) : "";
+    const dashboardByRole = { customer: "customer-dashboard.html", owner: "owner-dashboard.html", admin: "admin-dashboard.html" };
+    const dashboardHref = dashboardByRole[user.role] || "index.html";
 
     super.render(`<main class="section profile-page"><div class="container">
-      <header class="profile-heading"><div><span class="eyebrow">Account settings</span><h1>My profile</h1><p class="muted">Review your account information and keep your contact details up to date.</p></div></header>
+      <header class="profile-heading"><a class="back-link" href="${dashboardHref}">← Back to dashboard</a><div style="margin-top:12px"><span class="eyebrow">Account settings</span><h1>My profile</h1><p class="muted">Review your account information and keep your contact details up to date.</p></div></header>
       <div class="profile-layout">
         <section class="card profile-summary" aria-label="Account overview">
           <div class="profile-avatar" aria-hidden="true">${escapeHtml(initials)}</div>
