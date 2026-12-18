@@ -110,7 +110,7 @@ The team must test the browser console and server logs before marking this activ
 Express static files, REST API, async/await, parameterized SQL, logger, 404 and centralized errors, status codes, and Fetch.
 
 ### 7.2 What we built
-Auth, shop, service, review, and admin routes.
+Auth, shop, service, review, admin, customer, and cached map-tile proxy routes.
 
 ### 7.3 API endpoints
 See `tests/requests.http` and the route/controller source files.
@@ -160,7 +160,7 @@ PORT, DB_HOST, DB_PORT, DB_USER, DB_PASSWORD, DB_NAME, and SESSION_SECRET.
 Test customer, owner, and administrator accounts use `Test1234!` and are not real credentials.
 
 ### 9.3 Existing databases
-Existing databases must apply `database/migrations/001_add_shop_locator_fields.sql` once to add map coordinates and chair counts. Fresh databases receive these fields from `database/schema.sql`.
+Existing databases must apply `database/migrations/001_add_shop_locator_fields.sql` once to add map coordinates and chair counts. Fresh databases receive these fields from `database/schema.sql`. Map data uses OpenStreetMap tiles through the server tile proxy (`/api/map/tiles/{z}/{x}/{y}.png`) with a built-in local Mati City overview fallback when tiles or the map library cannot load.
 
 ## 10. AI Usage Summary
 ### 10.1 What the AI got wrong

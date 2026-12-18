@@ -248,7 +248,7 @@ export class DashboardView extends View {
             <div class="map-panel">
               <div class="map-panel-header"><span><span class="map-live-dot"></span> MATI CITY MAP</span><small>${ownerShops.length} ${ownerShops.length === 1 ? "listing" : "listings"}</small></div>
               <div id="owner-map" class="locator-map dashboard-map" role="application" aria-label="Map of your shop locations"></div>
-              <div class="map-attribution-note">Shop pins use free OpenStreetMap tiles. Only listings with saved coordinates appear.</div>
+              <div class="map-attribution-note">OpenStreetMap tiles are cached through this app with a built-in local fallback map. Only listings with saved coordinates appear.</div>
             </div>
           </section>
         </div></div>

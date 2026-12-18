@@ -53,7 +53,7 @@ Mati Groom & Glow is a MySQL-backed barbershop and salon locator for Mati City, 
 - The login form has a "Log in as" selector with Customer and Shop Owner choices only. The single administrator account signs in with its administrator credentials without being listed as a public role choice.
 - New Shop Owner registrations start with pending account status and cannot sign in until an administrator approves the account under Manage Users. Customers are active immediately.
 - New or edited business listings remain hidden until an administrator approves them. Rejected listings include the administrator's review note.
-- The interactive map and map tiles require an internet connection. Shop search and address listings remain available if the map service cannot load.
+- The interactive map loads OpenStreetMap tiles through this app's cached `/api/map/tiles/{z}/{x}/{y}.png` proxy, with direct OpenStreetMap tile servers as fallbacks. If tiles are blocked or the network is offline, a built-in local Mati City overview map appears under the pins so searching, pin details, and the location picker still work. Shop search and address listings also remain available if the map library itself cannot load.
 
 ## Synthetic test accounts
 

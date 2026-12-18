@@ -3,20 +3,25 @@ import { escapeHtml } from "./logic.js";
 const MATI_CENTER = [6.9538, 126.2165];
 const LEAFLET_CSS_URL = new URL("../vendor/leaflet/leaflet.css", import.meta.url).href;
 const LEAFLET_JS_URL = new URL("../vendor/leaflet/leaflet.js", import.meta.url).href;
+const FALLBACK_MAP_URL = new URL("../images/map/mati-city-map.svg", import.meta.url).href;
+const FALLBACK_BOUNDS = [[6.88, 126.13], [7.02, 126.30]];
+const APP_ROOT_PATH = new URL("../", import.meta.url).pathname;
+const OSM_ATTRIBUTION = '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors';
 const TILE_LAYERS = [
   {
+    url: `${APP_ROOT_PATH}api/map/tiles/{z}/{x}/{y}.png`,
+    options: { maxZoom: 19, attribution: OSM_ATTRIBUTION }
+  },
+  {
     url: "https://tile.openstreetmap.org/{z}/{x}/{y}.png",
-    options: {
-      maxZoom: 19,
-      attribution: '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors'
-    }
+    options: { maxZoom: 19, attribution: OSM_ATTRIBUTION }
   },
   {
     url: "https://{s}.tile.openstreetmap.fr/hot/{z}/{x}/{y}.png",
     options: {
       maxZoom: 19,
       subdomains: "ab",
-      attribution: '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors, Humanitarian OpenStreetMap Team'
+      attribution: `${OSM_ATTRIBUTION}, Humanitarian OpenStreetMap Team`
     }
   }
 ];
@@ -87,28 +92,44 @@ export async function renderShopMap(element, shops = [], options = {}) {
     const map = L.map(element, { scrollWheelZoom: false, zoomAnimation: false, fadeAnimation: false, markerZoomAnimation: false }).setView(center, hasPicker && hasSelectedLocation ? 17 : 14);
     mapInstances.set(element, map);
 
+    map.createPane("localMapPane");
+    const localMapPane = map.getPane("localMapPane");
+    localMapPane.style.zIndex = "150";
+    localMapPane.style.pointerEvents = "none";
+    L.imageOverlay(FALLBACK_MAP_URL, FALLBACK_BOUNDS, {
+      pane: "localMapPane",
+      interactive: false,
+      alt: "Local overview map of Mati City"
+    }).addTo(map);
+
     let tilesLoaded = 0;
+    const showLocalMap = () => {
+      if (mapInstances.get(element) === map) element.classList.add("map-tiles-unavailable");
+    };
+    const showOnlineTiles = () => {
+      if (mapInstances.get(element) !== map) return;
+      element.classList.add("map-has-tiles");
+      element.classList.remove("map-tiles-unavailable");
+    };
     const addTileLayer = (index) => {
       const config = TILE_LAYERS[index];
       const layer = L.tileLayer(config.url, config.options).addTo(map);
+      let errors = 0;
       layer.on("tileload", () => {
         tilesLoaded += 1;
-        element.classList.add("map-has-tiles");
+        showOnlineTiles();
       });
-      if (index + 1 < TILE_LAYERS.length) {
-        let errors = 0;
-        layer.on("tileerror", () => {
-          errors += 1;
-          if (errors >= 3 && tilesLoaded === 0) {
-            map.removeLayer(layer);
-            addTileLayer(index + 1);
-          }
-        });
-      } else {
-        layer.on("tileerror", () => {
-          if (tilesLoaded === 0) element.classList.add("map-tiles-unavailable");
-        });
-      }
+      layer.on("tileerror", () => {
+        if (!map.hasLayer(layer) || tilesLoaded > 0 || mapInstances.get(element) !== map) return;
+        errors += 1;
+        if (errors < 3) return;
+        if (index + 1 < TILE_LAYERS.length) {
+          map.removeLayer(layer);
+          addTileLayer(index + 1);
+        } else {
+          showLocalMap();
+        }
+      });
       return layer;
     };
     addTileLayer(0);
@@ -175,23 +196,29 @@ export async function renderShopMap(element, shops = [], options = {}) {
     window.setTimeout(invalidate, 0);
     window.setTimeout(invalidate, 300);
     window.setTimeout(() => {
-      if (tilesLoaded === 0 && mapInstances.get(element) === map) {
-        element.classList.add("map-tiles-unavailable");
-      }
+      if (tilesLoaded === 0) showLocalMap();
     }, 6000);
   } catch (error) {
     console.error("Interactive map could not be displayed.", error);
-    const shop = shops.find((item) => item.latitude !== null && item.latitude !== undefined &&
-      item.longitude !== null && item.longitude !== undefined &&
-      Number.isFinite(Number(item.latitude)) && Number.isFinite(Number(item.longitude)));
-    const latitude = Number(options.latitude ?? shop?.latitude ?? MATI_CENTER[0]);
-    const longitude = Number(options.longitude ?? shop?.longitude ?? MATI_CENTER[1]);
-    const fallbackUrl = new URL("https://www.openstreetmap.org/export/embed.html");
-    fallbackUrl.searchParams.set("bbox", "126.13,6.90,126.30,7.01");
-    fallbackUrl.searchParams.set("layer", "mapnik");
-    if (Number.isFinite(latitude) && Number.isFinite(longitude)) {
-      fallbackUrl.searchParams.set("marker", `${latitude},${longitude}`);
+    const fallbackPins = [];
+    for (const shop of shops) {
+      const latitude = Number(shop.latitude);
+      const longitude = Number(shop.longitude);
+      if (!Number.isFinite(latitude) || !Number.isFinite(longitude)) continue;
+      const x = ((longitude - FALLBACK_BOUNDS[0][1]) / (FALLBACK_BOUNDS[1][1] - FALLBACK_BOUNDS[0][1])) * 100;
+      const y = ((FALLBACK_BOUNDS[1][0] - latitude) / (FALLBACK_BOUNDS[1][0] - FALLBACK_BOUNDS[0][0])) * 100;
+      if (x < 0 || x > 100 || y < 0 || y > 100) continue;
+      fallbackPins.push(`<span class="map-fallback-pin" style="left:${x.toFixed(2)}%;top:${y.toFixed(2)}%" title="${escapeHtml(shop.name || "Shop")}">${fallbackPins.length + 1}</span>`);
     }
-    element.innerHTML = `<iframe class="map-fallback-frame" title="OpenStreetMap fallback centered on Mati City" src="${escapeHtml(fallbackUrl.toString())}"></iframe><p class="map-fallback-note" role="status">Interactive map unavailable. Showing the OpenStreetMap fallback.</p>`;
+    const fallbackLatitude = Number(options.latitude);
+    const fallbackLongitude = Number(options.longitude);
+    if (Number.isFinite(fallbackLatitude) && Number.isFinite(fallbackLongitude)) {
+      const x = ((fallbackLongitude - FALLBACK_BOUNDS[0][1]) / (FALLBACK_BOUNDS[1][1] - FALLBACK_BOUNDS[0][1])) * 100;
+      const y = ((FALLBACK_BOUNDS[1][0] - fallbackLatitude) / (FALLBACK_BOUNDS[1][0] - FALLBACK_BOUNDS[0][0])) * 100;
+      if (x >= 0 && x <= 100 && y >= 0 && y <= 100) {
+        fallbackPins.push(`<span class="map-fallback-pin is-selected" style="left:${x.toFixed(2)}%;top:${y.toFixed(2)}%" title="Selected shop location">P</span>`);
+      }
+    }
+    element.innerHTML = `<div class="map-static-fallback"><img src="${escapeHtml(FALLBACK_MAP_URL)}" alt="Local overview map of Mati City">${fallbackPins.join("")}</div><p class="map-fallback-note" role="status">Showing the local Mati City map. Interactive map controls could not load.</p>`;
   }
 }

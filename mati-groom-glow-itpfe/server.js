@@ -12,6 +12,7 @@ import reviewRoutes from "./routes/reviewRoutes.js";
 import adminRoutes from "./routes/adminRoutes.js";
 import homeServiceRoutes from "./routes/homeServiceRoutes.js";
 import customerRoutes from "./routes/customerRoutes.js";
+import mapRoutes from "./routes/mapRoutes.js";
 import { requestLogger } from "./middleware/loggerMiddleware.js";
 import { notFound, errorHandler } from "./middleware/errorMiddleware.js";
 
@@ -50,6 +51,7 @@ app.use("/api", reviewRoutes);
 app.use("/api", adminRoutes);
 app.use("/api", homeServiceRoutes);
 app.use("/api", customerRoutes);
+app.use("/api", mapRoutes);
 
 app.use(express.static(path.join(__dirname, "public")));
 app.use(notFound);

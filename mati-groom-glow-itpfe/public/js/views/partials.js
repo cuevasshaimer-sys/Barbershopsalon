@@ -81,7 +81,7 @@ export function mapShowcase({ shops = [], mapId, title = "Shop Locations in Mati
     <div class="map-panel map-showcase-panel">
       <div class="map-panel-header"><span><span class="map-live-dot"></span> MATI CITY MAP</span><small>${total} approved ${total === 1 ? "shop" : "shops"}</small></div>
       <div id="${mapId}" class="locator-map locator-map-large" role="application" aria-label="Map of approved barbershops and salons in Mati City"></div>
-      <div class="map-attribution-note">Free OpenStreetMap tiles. Pins use the shop’s saved map location. Select a pin to view details and Google Maps directions.</div>
+      <div class="map-attribution-note">OpenStreetMap map data, cached through this app with a built-in local fallback map. Pins use the shop’s saved location; select one for details and directions.</div>
     </div>
   </div>`;
 }
