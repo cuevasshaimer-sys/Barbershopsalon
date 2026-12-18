@@ -18,7 +18,7 @@ The system is limited to Mati City and does not present unverified real business
 HTML5, CSS3, vanilla JavaScript ES modules, Node.js, Express.js, MySQL, mysql2, bcrypt, express-session, Helmet, and express-rate-limit.
 
 ## 2. System Features
-Public shop search and category/availability filtering, an interactive Mati City map, shop details and services, customer reviews, owner listing and live chair-availability management, administrator approval/rejection, and role-based authorization.
+Public shop search and category/availability filtering, an interactive Mati City map, shop details and services, customer reviews, owner listing and live chair-availability management, administrator approval/rejection of shop listings and Shop Owner accounts, role-matched login, and role-based authorization.
 
 ## 3. Activity 1 — Web Essentials and Modern JavaScript
 ### 3.1 Requirements checklist
@@ -141,7 +141,7 @@ MySQL with `mysql2/promise`.
 Users own shops; shops have categories, services, reviews, map coordinates, opening hours, total chairs, and owner-reported available chairs. New and edited listings require administrator approval; chair availability can be updated independently.
 
 ### 8.5 Authentication and authorization flow
-Registration hashes passwords; login compares bcrypt hashes and stores a safe user in the Express session; protected routes check session and role; shop mutations verify ownership.
+Registration hashes passwords; due to administrator approval, new Shop Owner accounts start pending while customers are active immediately. Login compares bcrypt hashes, checks the selected Customer or Shop Owner role, and stores a safe user in the Express session; the single administrator account signs in without being listed in the role selector. Protected routes check session and role; shop mutations verify ownership.
 
 ### 8.6 Key code
 See `authController.js`, `ownershipMiddleware.js`, and `database/schema.sql`.

@@ -31,8 +31,8 @@ const accounts = [
 
 for (const [name, email, phone, role] of accounts) {
   await connection.execute(
-    `INSERT INTO users (name,email,phone,password_hash,role) VALUES (?,?,?,?,?) AS new
-     ON DUPLICATE KEY UPDATE name=new.name, phone=new.phone, role=new.role, password_hash=new.password_hash`,
+    `INSERT INTO users (name,email,phone,password_hash,role,account_status) VALUES (?,?,?,?,?,'approved') AS new
+     ON DUPLICATE KEY UPDATE name=new.name, phone=new.phone, role=new.role, account_status='approved', password_hash=new.password_hash`,
     [name, email, phone, passwordHash, role]
   );
 }

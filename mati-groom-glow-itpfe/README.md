@@ -18,10 +18,16 @@ Mati Groom & Glow is a MySQL-backed barbershop and salon locator for Mati City, 
 4. If you have an existing database with the locator fields, add home-service requests once:
    `mysql -u root -p mati_groom_glow < database/migrations/002_add_home_service_requests.sql`
    Do not run this migration after creating a fresh database from the updated schema.
-5. Copy `.env.example` to `.env` and set the database credentials and session secret.
-6. Install dependencies:
+5. If you already have an existing database, add customer bookmarks once:
+   `mysql -u root -p mati_groom_glow < database/migrations/003_add_bookmarks.sql`
+   Do not run this migration after creating a fresh database from the updated schema.
+6. If you already have an existing database, add the Shop Owner account approval field once:
+   `mysql -u root -p mati_groom_glow < database/migrations/004_add_user_approval.sql`
+   Do not run this migration after creating a fresh database from the updated schema.
+7. Copy `.env.example` to `.env` and set the database credentials and session secret.
+8. Install dependencies:
    `npm install`
-7. (Optional) Create the first administrator in PowerShell:
+9. (Optional) Create the first administrator in PowerShell:
    ```powershell
    $env:BOOTSTRAP_ADMIN_EMAIL = Read-Host "Administrator email"
    $securePassword = Read-Host "Initial administrator password" -AsSecureString
@@ -30,11 +36,11 @@ Mati Groom & Glow is a MySQL-backed barbershop and salon locator for Mati City, 
    Remove-Item Env:BOOTSTRAP_ADMIN_EMAIL, Env:BOOTSTRAP_ADMIN_PASSWORD
    ```
    Use a strong password. The command refuses to overwrite an existing account or create a second administrator.
-8. Add or refresh synthetic test data:
+10. Add or refresh synthetic test data:
    `npm run seed`
-9. Start development mode:
+11. Start development mode:
    `npm run dev`
-10. Open `http://localhost:3000`.
+12. Open `http://localhost:3000`.
 
 ## Locator and shop-owner workflow
 
@@ -44,6 +50,8 @@ Mati Groom & Glow is a MySQL-backed barbershop and salon locator for Mati City, 
 - Owners can optionally enable home-service requests, set a service area and travel fee, and respond to customer requests from their dashboard.
 - Customers can request an at-home service from approved participating shops, track its status, and cancel a request before it is completed.
 - The first administrator is provisioned with the one-time `npm run create-admin` command; public registration cannot grant administrator access.
+- The login form has a "Log in as" selector with Customer and Shop Owner choices only. The single administrator account signs in with its administrator credentials without being listed as a public role choice.
+- New Shop Owner registrations start with pending account status and cannot sign in until an administrator approves the account under Manage Users. Customers are active immediately.
 - New or edited business listings remain hidden until an administrator approves them. Rejected listings include the administrator's review note.
 - The interactive map and map tiles require an internet connection. Shop search and address listings remain available if the map service cannot load.
 

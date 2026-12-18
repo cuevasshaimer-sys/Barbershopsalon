@@ -250,13 +250,15 @@ async function start() {
     bindPasswordToggles(view);
     view.addHandler("submit", "#register-form", async (event) => {
       event.preventDefault();
+      const form = event.target;
       const button = document.querySelector("#register-button");
       button.disabled = true;
+      const role = form.elements.role?.value || "customer";
       try {
-        await controller.register(event.target);
-        showFeedback(document.querySelector("#register-message"), "Account created. You can now sign in.", "success");
+        const result = await controller.register(form);
+        showFeedback(document.querySelector("#register-message"), result?.message || "Account created. You can now sign in.", "success");
         button.textContent = "Account created";
-        setTimeout(() => { location.href = "login.html"; }, 900);
+        setTimeout(() => { location.href = role === "owner" ? "login.html?role=owner" : "login.html"; }, 1400);
       } catch (error) {
         showFeedback(document.querySelector("#register-message"), error.message, "error");
         button.disabled = false;
@@ -391,6 +393,18 @@ async function start() {
     });
     view.addHandler("click", ".reject-shop", async (event, target) => {
       try { await controller.rejectShop(target.dataset.id); } catch (error) { window.alert(error.message); }
+    });
+    view.addHandler("click", ".approve-owner", async (event, target) => {
+      target.disabled = true;
+      try { await controller.approveOwner(target.dataset.id); }
+      catch (error) { window.alert(error.message); target.disabled = false; }
+    });
+    view.addHandler("click", ".reject-owner", async (event, target) => {
+      const name = target.dataset.name || "this Shop Owner";
+      if (!window.confirm(`Reject the Shop Owner account "${name}"? They will not be able to sign in until approved.`)) return;
+      target.disabled = true;
+      try { await controller.rejectOwner(target.dataset.id); }
+      catch (error) { window.alert(error.message); target.disabled = false; }
     });
   } else if (page === "profile") {
     if (!model.state.user) { location.href = "login.html"; return; }

@@ -37,6 +37,28 @@ function activityFeed(activity) {
     .slice(0, 8);
 }
 
+function accountApprovalKey(account) {
+  if (account.role !== "owner") return "approved";
+  return ["pending", "approved", "rejected"].includes(account.account_status) ? account.account_status : "pending";
+}
+
+function accountStatusLabel(account) {
+  const key = accountApprovalKey(account);
+  if (account.role !== "owner") return "Active";
+  return key === "pending" ? "Pending approval" : key === "rejected" ? "Rejected" : "Approved";
+}
+
+function ownerApprovalActions(account) {
+  const key = accountApprovalKey(account);
+  if (account.role !== "owner" || key === "approved") return '<span class="muted">—</span>';
+  const id = encodeURIComponent(account.id);
+  const name = escapeHtml(account.name);
+  return `<div class="table-actions">
+    <button class="btn btn-primary btn-sm approve-owner" data-id="${id}" data-name="${name}" type="button">${icon("check", 13)} Approve</button>
+    ${key === "pending" ? `<button class="btn btn-outline btn-sm reject-owner" data-id="${id}" data-name="${name}" type="button">${icon("x", 13)} Reject</button>` : ""}
+  </div>`;
+}
+
 export class AdminView extends View {
   render(state) {
     const stats = state.stats || {};
@@ -45,6 +67,12 @@ export class AdminView extends View {
     const user = state.user || {};
     const events = activityFeed(state.adminActivity || {});
     const pendingCount = Number(stats.pending) || pending.length;
+    const pendingOwners = Number(stats.pendingOwners) || users.filter((account) => account.role === "owner" && accountApprovalKey(account) === "pending").length;
+    const displayUsers = [...users].sort((a, b) => {
+      const aPending = a.role === "owner" && accountApprovalKey(a) === "pending" ? 0 : 1;
+      const bPending = b.role === "owner" && accountApprovalKey(b) === "pending" ? 0 : 1;
+      return aPending - bPending;
+    });
     const mapLocation = (shop) => shop.latitude !== null && shop.latitude !== undefined &&
       shop.longitude !== null && shop.longitude !== undefined
       ? `<a href="https://www.google.com/maps/dir/?api=1&destination=${encodeURIComponent(`${shop.latitude},${shop.longitude}`)}" target="_blank" rel="noopener noreferrer">Open location in Google Maps ${icon("arrow", 13)}</a>`
@@ -59,7 +87,7 @@ export class AdminView extends View {
         <nav class="sidebar-nav" aria-label="Admin navigation">
           <a href="#overview" class="is-active">${icon("dashboard", 17)} <span>Dashboard</span></a>
           <a href="#pending">${icon("shield", 17)} <span>Pending Shops</span>${pending.length ? `<em>${pending.length}</em>` : ""}</a>
-          <a href="#users">${icon("users", 17)} <span>Manage Users</span></a>
+          <a href="#users">${icon("users", 17)} <span>Manage Users</span>${pendingOwners ? `<em>${pendingOwners}</em>` : ""}</a>
           <a href="shops.html">${icon("store", 17)} <span>Public Directory</span></a>
         </nav>
         <div class="sidebar-footer">
@@ -89,6 +117,7 @@ export class AdminView extends View {
             </div>
             <div class="approvals-number">${pendingCount}</div>
             <p class="muted">${pendingCount ? "shop listings are waiting for administrator review before they appear in the public directory." : "All caught up — there are no shop listings waiting for review."}</p>
+            ${pendingOwners ? `<a class="approval-owner-link" href="#users">${icon("users", 15)} ${pendingOwners} Shop Owner ${pendingOwners === 1 ? "account" : "accounts"} awaiting approval</a>` : ""}
             <a class="btn btn-primary" href="#pending">${icon("eye", 16)} View Pending Shops</a>
           </section>
 
@@ -140,16 +169,21 @@ export class AdminView extends View {
         <section class="dash-section" id="users">
           <div class="dash-section-head">
             <div><span class="eyebrow">Accounts</span><h2>Manage Users</h2><p class="muted">Overview of registered customer, shop owner, and administrator accounts.</p></div>
-            <span class="badge">${users.length} ${users.length === 1 ? "user" : "users"}</span>
+            <span class="badge">${users.length} ${users.length === 1 ? "user" : "users"}${pendingOwners ? ` · ${pendingOwners} pending owner${pendingOwners === 1 ? "" : "s"}` : ""}</span>
           </div>
           <div class="card table-card"><div class="table-wrap"><table>
-            <thead><tr><th>User</th><th>Role</th><th>Phone</th><th>Joined</th></tr></thead>
-            <tbody>${users.length ? users.map((account) => `<tr>
+            <thead><tr><th>User</th><th>Role</th><th>Account status</th><th>Phone</th><th>Joined</th><th>Action</th></tr></thead>
+            <tbody>${displayUsers.length ? displayUsers.map((account) => {
+              const statusKey = accountApprovalKey(account);
+              return `<tr>
               <td><div class="table-user"><span class="table-avatar" aria-hidden="true">${escapeHtml(initials(account.name, "U"))}</span><div><strong>${escapeHtml(account.name)}</strong><small>${escapeHtml(account.email)}</small></div></div></td>
               <td><span class="role-pill role-${escapeHtml(account.role)}">${escapeHtml(account.role === "owner" ? "Shop Owner" : account.role === "admin" ? "Administrator" : "Customer")}</span></td>
+              <td><span class="status-pill status-${statusKey}">${escapeHtml(accountStatusLabel(account))}</span></td>
               <td>${escapeHtml(account.phone || "—")}</td>
               <td>${escapeHtml(formatDate(account.created_at))}</td>
-            </tr>`).join("") : '<tr><td colspan="4" class="muted">No registered users found.</td></tr>'}</tbody>
+              <td>${ownerApprovalActions(account)}</td>
+            </tr>`;
+            }).join("") : '<tr><td colspan="6" class="muted">No registered users found.</td></tr>'}</tbody>
           </table></div></div>
         </section>
       </div></div>

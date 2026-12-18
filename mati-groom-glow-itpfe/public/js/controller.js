@@ -8,9 +8,11 @@ export class Controller {
     const data = new FormData(form);
     const email = data.get("email");
     const password = data.get("password");
+    const role = data.get("role") || "customer";
+    if (!["customer", "owner"].includes(role)) throw new Error("Choose Customer or Shop Owner in Log in as.");
     if (!validateEmail(email)) throw new Error("Enter a valid email address.");
     validatePassword(password);
-    return this.model.login({ email, password });
+    return this.model.login({ email, password, role });
   }
   async register(form) {
     const data = new FormData(form);
@@ -125,6 +127,8 @@ export class Controller {
     await this.model.rejectShop(id, reason);
     await this.model.loadAdmin();
   }
+  async approveOwner(id) { await this.model.approveOwner(id); await this.model.loadAdmin(); }
+  async rejectOwner(id) { await this.model.rejectOwner(id); await this.model.loadAdmin(); }
   async updateProfile(form) {
     const data = new FormData(form);
     const name = data.get("name")?.trim();

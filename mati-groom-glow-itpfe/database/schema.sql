@@ -8,9 +8,11 @@ CREATE TABLE IF NOT EXISTS users (
   phone VARCHAR(30) NULL,
   password_hash VARCHAR(255) NOT NULL,
   role ENUM('customer','owner','admin') NOT NULL DEFAULT 'customer',
+  account_status ENUM('pending','approved','rejected') NOT NULL DEFAULT 'approved',
   created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
   updated_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
-  INDEX idx_users_role (role)
+  INDEX idx_users_role (role),
+  INDEX idx_users_account_status (account_status)
 ) ENGINE=InnoDB;
 
 CREATE TABLE IF NOT EXISTS categories (

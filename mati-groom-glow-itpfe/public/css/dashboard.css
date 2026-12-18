@@ -278,6 +278,8 @@
 .approvals-head h2 { font-size: 1.5rem; margin: 2px 0 0; }
 .approvals-number { font-family: var(--heading-font); font-size: 3.4rem; line-height: 1; color: var(--espresso); }
 .approvals-panel p { margin: 0 0 4px; font-size: .84rem; line-height: 1.6; }
+.approval-owner-link { display: inline-flex; align-items: center; gap: 7px; margin: 2px 0 6px; padding: 8px 12px; border-radius: 12px; background: #f7efdd; color: #8a6427; font-size: .78rem; font-weight: 700; line-height: 1.4; }
+.approval-owner-link:hover { background: var(--gold-soft); color: var(--espresso); }
 .activity-list { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; }
 .activity-item { display: flex; align-items: flex-start; gap: 12px; padding: 12px 0; border-bottom: 1px solid var(--border); }
 .activity-item:last-child { border-bottom: 0; padding-bottom: 0; }

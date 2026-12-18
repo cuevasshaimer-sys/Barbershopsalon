@@ -91,6 +91,8 @@ export class Model {
   }
   async approveShop(id) { return api(`/admin/shops/${encodeURIComponent(id)}/approve`, { method: "PATCH", body: "{}" }); }
   async rejectShop(id, reason) { return api(`/admin/shops/${encodeURIComponent(id)}/reject`, { method: "PATCH", body: JSON.stringify({ reason }) }); }
+  async approveOwner(id) { return api(`/admin/users/${encodeURIComponent(id)}/approve`, { method: "PATCH", body: "{}" }); }
+  async rejectOwner(id) { return api(`/admin/users/${encodeURIComponent(id)}/reject`, { method: "PATCH", body: "{}" }); }
   async createReview(payload) { return api("/reviews", { method: "POST", body: JSON.stringify(payload) }); }
   async updateProfile(payload) {
     const data = await api("/users/me", { method: "PUT", body: JSON.stringify(payload) });

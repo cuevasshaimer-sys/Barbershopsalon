@@ -13,9 +13,9 @@ GET {{baseUrl}}/api/shops/999999
 POST {{baseUrl}}/api/auth/login
 Content-Type: application/json
 
-{"email":"test.owner@example.com","password":"Test1234!"}
+{"email":"test.owner@example.com","password":"Test1234!","role":"owner"}
 
-### Successful owner registration
+### Successful owner registration (pending admin approval)
 POST {{baseUrl}}/api/auth/register
 Content-Type: application/json
 

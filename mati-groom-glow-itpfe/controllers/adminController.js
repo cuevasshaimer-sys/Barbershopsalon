@@ -86,6 +86,7 @@ export async function adminStats(req, res, next) {
        (SELECT COUNT(*) FROM shops) AS shops,
        (SELECT COUNT(*) FROM shops WHERE status='pending') AS pending,
        (SELECT COUNT(*) FROM shops WHERE status='approved') AS approved,
+       (SELECT COUNT(*) FROM users WHERE role='owner' AND account_status='pending') AS pendingOwners,
        (SELECT COUNT(*) FROM reviews) AS reviews,
        (SELECT COUNT(*) FROM home_service_requests) AS homeServiceRequests,
        (SELECT COUNT(*) FROM home_service_requests WHERE status='requested') AS pendingHomeServiceRequests`);
@@ -95,8 +96,33 @@ export async function adminStats(req, res, next) {
 
 export async function users(req, res, next) {
   try {
-    const [rows] = await pool.execute("SELECT id,name,email,phone,role,created_at FROM users ORDER BY created_at DESC");
+    const [rows] = await pool.execute("SELECT id,name,email,phone,role,account_status,created_at FROM users ORDER BY created_at DESC");
     res.json({ users: rows });
+  } catch (error) { next(error); }
+}
+
+export async function approveOwnerAccount(req, res, next) {
+  try {
+    const id = Number(req.params.id);
+    if (!Number.isInteger(id) || id < 1) return res.status(400).json({ error: "Invalid user account." });
+    const [rows] = await pool.execute("SELECT id,role,account_status FROM users WHERE id=?", [id]);
+    if (!rows.length) return res.status(404).json({ error: "User account not found." });
+    if (rows[0].role !== "owner") return res.status(400).json({ error: "Only Shop Owner accounts require approval." });
+    await pool.execute("UPDATE users SET account_status='approved' WHERE id=?", [id]);
+    res.json({ message: "Shop Owner account approved." });
+  } catch (error) { next(error); }
+}
+
+export async function rejectOwnerAccount(req, res, next) {
+  try {
+    const id = Number(req.params.id);
+    if (!Number.isInteger(id) || id < 1) return res.status(400).json({ error: "Invalid user account." });
+    const [rows] = await pool.execute("SELECT id,role,account_status FROM users WHERE id=?", [id]);
+    if (!rows.length) return res.status(404).json({ error: "User account not found." });
+    if (rows[0].role !== "owner") return res.status(400).json({ error: "Only Shop Owner accounts require approval." });
+    if (rows[0].account_status === "approved") return res.status(400).json({ error: "Only pending Shop Owner accounts can be rejected." });
+    await pool.execute("UPDATE users SET account_status='rejected' WHERE id=?", [id]);
+    res.json({ message: "Shop Owner account rejected." });
   } catch (error) { next(error); }
 }
 

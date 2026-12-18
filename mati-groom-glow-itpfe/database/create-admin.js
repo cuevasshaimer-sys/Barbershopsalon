@@ -28,7 +28,7 @@ try {
 
   const passwordHash = await bcrypt.hash(password, 12);
   await connection.execute(
-    "INSERT INTO users (name,email,password_hash,role) VALUES (?,?,?,'admin')",
+    "INSERT INTO users (name,email,password_hash,role,account_status) VALUES (?,?,?,'admin','approved')",
     [name, email, passwordHash]
   );
   console.log(`Administrator created for ${email}. Remove the bootstrap environment variables now.`);
