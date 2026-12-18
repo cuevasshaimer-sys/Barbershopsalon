@@ -85,8 +85,9 @@ function bindPasswordToggles(view) {
     if (!input) throw new Error("The password field could not be found.");
     const showPassword = input.type === "password";
     input.type = showPassword ? "text" : "password";
-    button.textContent = showPassword ? "Hide" : "Show";
+    button.innerHTML = icon(showPassword ? "eyeOff" : "eye", 20);
     button.setAttribute("aria-label", `${showPassword ? "Hide" : "Show"} password`);
+    button.setAttribute("title", `${showPassword ? "Hide" : "Show"} password`);
     button.setAttribute("aria-pressed", String(showPassword));
   });
 }

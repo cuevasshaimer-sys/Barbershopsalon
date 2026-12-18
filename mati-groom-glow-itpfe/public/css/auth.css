@@ -87,17 +87,20 @@
 .password-row { display: flex; gap: 8px; align-items: stretch; }
 .password-row input { flex: 1; min-width: 0; }
 .password-toggle {
+  display: inline-grid;
+  place-items: center;
+  width: 48px;
+  padding: 0;
   border: 1.5px solid var(--border);
   background: var(--cream);
   color: var(--espresso);
   border-radius: 12px;
-  padding: 0 14px;
-  font-weight: 600;
-  font-size: .78rem;
-  transition: border-color .2s ease, background .2s ease;
+  transition: border-color .2s ease, background .2s ease, color .2s ease;
   flex-shrink: 0;
 }
-.password-toggle:hover { border-color: var(--gold); background: var(--gold-soft); }
+.password-toggle:hover, .password-toggle:focus-visible { border-color: var(--gold); background: var(--gold-soft); }
+.password-toggle[aria-pressed="true"] { border-color: var(--mocha); background: var(--gold-soft); color: var(--mocha-dark); }
+.password-toggle svg { width: 20px; height: 20px; pointer-events: none; }
 .auth-submit { width: 100%; margin-top: 4px; height: 48px; }
 .auth-switch { text-align: center; font-size: .84rem; color: var(--muted); margin: 18px 0 0; }
 .auth-switch a { color: var(--mocha); font-weight: 600; }

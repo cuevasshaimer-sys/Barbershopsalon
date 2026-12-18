@@ -1,4 +1,5 @@
 import { View } from "./View.js";
+import { icon } from "../icons.js";
 
 export class RegisterView extends View {
   render() {
@@ -10,8 +11,8 @@ export class RegisterView extends View {
         <div class="field"><label for="name">Full name</label><input id="name" name="name" autocomplete="name" maxlength="120" required></div>
         <div class="field"><label for="email">Email address</label><input id="email" name="email" type="email" autocomplete="email" required></div>
         <div class="field"><label for="phone">Phone number <span class="field-optional">(optional)</span></label><input id="phone" name="phone" type="tel" autocomplete="tel" maxlength="30"></div>
-        <div class="field"><label for="password">Password <span class="field-optional">At least 8 characters</span></label><div class="password-row"><input id="password" name="password" type="password" autocomplete="new-password" minlength="8" required><button type="button" class="password-toggle" data-password-target="password" aria-label="Show password" aria-pressed="false">Show</button></div></div>
-        <div class="field"><label for="confirm-password">Confirm password</label><div class="password-row"><input id="confirm-password" name="confirmPassword" type="password" autocomplete="new-password" minlength="8" required><button type="button" class="password-toggle" data-password-target="confirm-password" aria-label="Show password" aria-pressed="false">Show</button></div></div>
+        <div class="field"><label for="password">Password <span class="field-optional">At least 8 characters</span></label><div class="password-row"><input id="password" name="password" type="password" autocomplete="new-password" minlength="8" required><button type="button" class="password-toggle" data-password-target="password" aria-label="Show password" aria-pressed="false" title="Show password">${icon("eye", 20)}</button></div></div>
+        <div class="field"><label for="confirm-password">Confirm password</label><div class="password-row"><input id="confirm-password" name="confirmPassword" type="password" autocomplete="new-password" minlength="8" required><button type="button" class="password-toggle" data-password-target="confirm-password" aria-label="Show password" aria-pressed="false" title="Show password">${icon("eye", 20)}</button></div></div>
         <div class="field"><label for="role">I’m here as a</label><select id="role" name="role"><option value="customer" ${defaultRole === "customer" ? "selected" : ""}>Customer — find a shop</option><option value="owner" ${defaultRole === "owner" ? "selected" : ""}>Shop owner — list my business</option></select></div>
         <div class="field terms-field"><label><input type="checkbox" name="termsAccepted" required> I accept the terms and conditions.</label></div>
         <div id="register-message" aria-live="polite"></div><button id="register-button" class="btn btn-primary auth-submit" type="submit">Create account</button>
