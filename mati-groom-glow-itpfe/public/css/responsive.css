@@ -102,8 +102,8 @@
   .hero {
     padding: 60px 0 74px;
     background:
-      linear-gradient(180deg, rgba(25, 16, 13, .95) 0%, rgba(36, 26, 23, .86) 55%, rgba(45, 32, 26, .74) 100%),
-      url("../images/hero/grooming-hero.svg") center / cover no-repeat;
+      linear-gradient(180deg, rgba(25, 16, 13, .93) 0%, rgba(30, 19, 15, .8) 48%, rgba(25, 16, 13, .9) 100%),
+      url("../images/hero/background.png") center / cover no-repeat;
   }
   .hero h1 { font-size: clamp(2.55rem, 12vw, 3.4rem); }
   .hero-sub { font-size: 1.08rem; }

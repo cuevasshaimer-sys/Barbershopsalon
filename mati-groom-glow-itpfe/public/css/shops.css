@@ -3,8 +3,8 @@
   position: relative;
   overflow: hidden;
   background:
-    linear-gradient(100deg, rgba(25, 16, 13, .97) 0%, rgba(36, 26, 23, .92) 34%, rgba(45, 32, 26, .74) 58%, rgba(45, 32, 26, .3) 100%),
-    url("../images/hero/grooming-hero.svg") right center / cover no-repeat;
+    linear-gradient(100deg, rgba(25, 16, 13, .97) 0%, rgba(30, 19, 15, .93) 30%, rgba(36, 25, 20, .68) 55%, rgba(36, 25, 20, .24) 82%, rgba(25, 16, 13, .4) 100%),
+    url("../images/hero/background.png") center / cover no-repeat;
   color: #fffaf2;
   padding: 96px 0 132px;
   border-radius: 0 0 44px 44px;
