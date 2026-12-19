@@ -39,7 +39,7 @@ export class ShopFormView extends View {
         </div>
         <div class="form-grid">
           <div class="field"><label for="shop-phone">Contact phone</label><input id="shop-phone" name="phone" type="tel" value="${escapeHtml(shop?.phone || "")}" maxlength="30"></div>
-          <div class="field"><label>Business hours</label><div class="hours-fields"><div><span class="field-hint">Opens</span><input aria-label="Opening time" name="openingTime" type="time" value="${timeRange?.[1] || ""}" required></div><div><span class="field-hint">Closes</span><input aria-label="Closing time" name="closingTime" type="time" value="${timeRange?.[2] || ""}" required></div></div></div>
+          <div class="field"><span class="field-label">Business hours</span><div class="hours-fields"><div><label for="opening-time">Opens</label><input id="opening-time" name="openingTime" type="time" value="${timeRange?.[1] || ""}" required></div><div><label for="closing-time">Closes</label><input id="closing-time" name="closingTime" type="time" value="${timeRange?.[2] || ""}" required></div></div></div>
         </div>
         <h2 class="form-subheading">Chair availability</h2>
         <p class="field-hint">Update how many chairs are free for walk-in customers right now.</p>

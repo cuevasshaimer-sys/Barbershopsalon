@@ -96,12 +96,13 @@ export function initials(name, fallback = "MG") {
   return letters || fallback;
 }
 
-export function escapeHtml(value = "") {
-  return String(value).replace(/[&<>"']/g, (character) => ({
-    "&": "&amp;",
-    "<": "&lt;",
-    ">": "&gt;",
-    '"': "&quot;",
-    "'": "&#39;"
-  })[character]);
-}
+const HTML_ENTITIES = {
+  "&": "&amp;",
+  "<": "&lt;",
+  ">": "&gt;",
+  '"': "&quot;",
+  "'": "&#39;"
+};
+
+export const escapeHtml = (value = "") =>
+  String(value).replace(/[&<>"']/g, (character) => HTML_ENTITIES[character]);

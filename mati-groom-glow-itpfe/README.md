@@ -83,3 +83,44 @@ These are test credentials and must not be presented as real verified accounts o
 ## API testing
 
 Open `tests/requests.http` in VS Code with a REST Client-compatible extension while the server is running.
+
+## Activity 1 improvements (HTML5, CSS3, and ES6+ JavaScript)
+
+Activity 1 reviewed and strengthened the existing frontend without changing the gold-and-brown Mati Groom & Glow theme or removing working features (login/registration, customer/owner/admin dashboards, shop listing/details, bookings and home-service requests, bookmarks, reviews, profile, and shop/profile photo management).
+
+### HTML5
+- All 11 pages in `public/` now use a readable HTML5 document structure with `<!DOCTYPE html>`, `lang="en"`, and consistent metadata in `<head>`.
+- Added a unique `<meta name="description">` to every page, plus `theme-color` and `color-scheme` meta tags.
+- Fixed nested `<main>` landmarks: the shared `#app` container is now a `<div>`, and each view renders exactly one `<main>` landmark (the home page now wraps its sections in `<main class="home-page">`).
+- Added `<noscript>` fallback messages to every page.
+- Added explicit `label for` / `id` pairs for the business-hours time inputs on the add/edit shop forms, and used a `.field-label` group heading instead of an unassociated `<label>`.
+- Moved the inline spacing style in the profile heading into the `.profile-heading-copy` CSS class.
+
+### CSS3
+- Expanded `public/css/variables.css` into a documented design-token file: brand palette, text and surface colors, status colors, focus/translucent colors, spacing scale (`--space-1` to `--space-10`), radii, shadows, font stacks, and transition timings.
+- Linked `variables.css` directly from every HTML page before `style.css` and removed the slower `@import` stylesheet chain.
+- Replaced repeated hard-coded hex/rgba values with shared variables in `style.css`, `auth.css`, `footer.css`, `forms.css`, and `shops.css`.
+- Added shared base styles for `.noscript-note` and `.field-label`; existing responsive breakpoints (desktop, tablet, mobile) and the original gold/espresso/cream/brown palette were preserved.
+
+### Vanilla JavaScript and ES6+
+- Kept vanilla ES modules only; no frontend frameworks were introduced.
+- `api.js` now imports the shared `API_BASE` from `config.js`, uses destructuring and object rest/spread for options and headers, uses `async`/`await`, and returns friendly errors for network failures and non-JSON responses.
+- `icons.js` builds star ratings with `Array.from(...).map(...).join("")` instead of a string-concatenation loop; removed the unused `clock2` icon.
+- `model.js` uses `Object.entries(...).filter(...)` with destructuring to build shop query strings.
+- `partials.js` uses object destructuring in `shopCard` and removes unused `formatHoursSafe`.
+- `logic.js` escapes HTML with a shared entity lookup and an arrow function.
+- Removed unused imports in `HomeView.js` and `ShopDetailsView.js`; updated `ShopFormView.js` time-input labels and kept its existing service/photo/map behavior.
+- Existing ES6+ usage was reviewed and preserved: `let`/`const`, arrow functions, template literals, destructuring, spread/rest, `map`/`filter`/`reduce`, Promises with `async`/`await`, and `import`/`export`.
+
+### Activity 1 testing
+- Ran `node --check` on every file under `public/js/`.
+- Ran headless Chrome checks against a local server: all 11 pages, unique title/description, single `<main>`, header/nav/footer, zero console errors/exceptions, internal link resolution, customer/owner/admin login redirects, client-side validation error, bookmark toggle and restore, add/edit shop label checks, guest profile redirect, and no horizontal overflow at 1440, 1024, 768, and 390 px.
+- The existing Express routes and MySQL data were not modified.
+
+## HTML5, CSS3, and ES6+ JavaScript features used
+
+| Area | Features used in this project |
+|---|---|
+| HTML5 | `<!DOCTYPE html>`, `html lang`, `meta charset`, viewport, description, theme-color, semantic `header`, `nav`, `main`, `section`, `article`, `aside`, `footer`, `figure`/`figcaption`, `fieldset`/`legend`, `label for`/`id`, `alt`, `aria-*`, `loading="lazy"`, and `<noscript>`. |
+| CSS3 | Custom properties (CSS variables), Flexbox, CSS Grid, media queries for desktop/tablet/mobile, `clamp()`, `min()`, `calc()`, `aspect-ratio`, `object-fit`, gradients, `backdrop-filter`, `box-shadow`, `transition`, `transform`, `:focus-visible`, `::before`/`::after`, and reduced-motion support. |
+| JavaScript ES6+ | ES modules (`import`/`export`), `let`/`const`, arrow functions, template literals, object/array destructuring, spread/rest, default parameters, optional chaining, `Array.from`, `map()`, `filter()`, `reduce()`, `Object.entries()`, `URLSearchParams`, Promises with `async`/`await`, `try`/`catch` error handling, and classes. |

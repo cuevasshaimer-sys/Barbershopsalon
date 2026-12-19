@@ -1,6 +1,6 @@
 import { View } from "./View.js";
 import { icon, starsMarkup } from "../icons.js";
-import { escapeHtml, formatPrice, formatDate, formatHours } from "../logic.js";
+import { escapeHtml, formatPrice, formatHours } from "../logic.js";
 import { categoryIcon, infoRow, ratingNumber, reviewCard, shopImage } from "./partials.js";
 
 function localDateValue() {
