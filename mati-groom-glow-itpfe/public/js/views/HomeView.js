@@ -79,10 +79,6 @@ export class HomeView extends View {
               <a class="btn btn-outline" href="shops.html">Explore the directory</a>
             </div>
           </div>
-          <div class="about-art">
-            <img src="images/hero/grooming-hero.svg" alt="Illustration of a barber giving a haircut inside a warm-toned barbershop">
-            <div class="about-art-badge"><span>${icon("shield", 18)}</span><div><strong>Locally listed</strong><small>Admin-reviewed before going live</small></div></div>
-          </div>
         </div>
       </section>
 
