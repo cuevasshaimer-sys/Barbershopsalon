@@ -31,8 +31,8 @@ const accounts = [
 
 for (const [name, email, phone, role] of accounts) {
   await connection.execute(
-    `INSERT INTO users (name,email,phone,password_hash,role,account_status) VALUES (?,?,?,?,?,'approved') AS new
-     ON DUPLICATE KEY UPDATE name=new.name, phone=new.phone, role=new.role, account_status='approved', password_hash=new.password_hash`,
+    `INSERT INTO users (name,email,phone,password_hash,role,account_status) VALUES (?,?,?,?,?,'approved')
+     ON DUPLICATE KEY UPDATE name=VALUES(name), phone=VALUES(phone), role=VALUES(role), account_status='approved', password_hash=VALUES(password_hash)`,
     [name, email, phone, passwordHash, role]
   );
 }
@@ -63,7 +63,6 @@ const shopCatalog = [
     home_service_available: 1,
     home_service_area: "Central, Poblacion, Sainz",
     home_service_fee: 50,
-    images: ["images/shops/barber-1.svg", "images/shops/barber-2.svg", "images/shops/barber-3.svg"],
     services: [
       ["Classic Haircut", "Consultation, wash, and a clean scissor or clipper cut.", 80, 30],
       ["Skin Fade", "Sharp tapered fade with detailed line-up.", 100, 40],
@@ -88,7 +87,6 @@ const shopCatalog = [
     home_service_available: 1,
     home_service_area: "Central, Poblacion, Sainz",
     home_service_fee: 100,
-    images: ["images/shops/salon-1.svg", "images/shops/salon-2.svg", "images/shops/salon-3.svg"],
     services: [
       ["Haircut & Blow Dry", "Style consultation, haircut, and professional blow dry.", 150, 45],
       ["Hair Color", "Full-color service with ammonia-friendly dye options.", 450, 90],
@@ -114,7 +112,6 @@ const shopCatalog = [
     home_service_available: 0,
     home_service_area: "",
     home_service_fee: 0,
-    images: ["images/shops/barber-3.svg", "images/shops/barber-1.svg", "images/shops/barber-2.svg"],
     services: [
       ["Fade Cut", "Low, mid, or high fade with a crisp finish.", 120, 40],
       ["Buzz Cut", "Even all-over cut with optional line-up.", 70, 20],
@@ -139,7 +136,6 @@ const shopCatalog = [
     home_service_available: 1,
     home_service_area: "Sainz, Central, Don Martin Marundan",
     home_service_fee: 80,
-    images: ["images/shops/salon-2.svg", "images/shops/salon-3.svg", "images/shops/salon-1.svg"],
     services: [
       ["Rebond", "Smoothing and straightening treatment with aftercare advice.", 800, 150],
       ["Keratin Treatment", "Frizz-control treatment for glossy, manageable hair.", 650, 120],
@@ -164,7 +160,6 @@ const shopCatalog = [
     home_service_available: 0,
     home_service_area: "",
     home_service_fee: 0,
-    images: ["images/shops/barber-2.svg", "images/shops/barber-3.svg", "images/shops/barber-1.svg"],
     services: [
       ["Haircut", "Clean everyday haircut for adults.", 80, 25],
       ["Kids Haircut", "Patient, tidy cuts for children ages 10 and below.", 60, 20],
@@ -188,7 +183,6 @@ const shopCatalog = [
     home_service_available: 0,
     home_service_area: "",
     home_service_fee: 0,
-    images: ["images/shops/salon-3.svg", "images/shops/salon-1.svg", "images/shops/salon-2.svg"],
     services: [
       ["Gel Manicure", "Long-lasting gel polish with cuticle care.", 250, 45],
       ["Foot Spa", "Soak, scrub, massage, and polish.", 200, 40],
@@ -213,7 +207,6 @@ const shopCatalog = [
     home_service_available: 1,
     home_service_area: "Poblacion, Central",
     home_service_fee: 40,
-    images: ["images/shops/barber-1.svg", "images/shops/barber-3.svg", "images/shops/barber-2.svg"],
     services: [
       ["Standard Haircut", "Reliable clipper or scissor cut.", 70, 20],
       ["Premium Cut", "Detailed cut with wash and styling.", 120, 35],
@@ -238,7 +231,6 @@ const shopCatalog = [
     home_service_available: 1,
     home_service_area: "Badas, Central, Dahican",
     home_service_fee: 60,
-    images: ["images/shops/salon-1.svg", "images/shops/salon-3.svg", "images/shops/salon-2.svg"],
     services: [
       ["Haircut & Style", "Fresh cut with curls or blowout styling.", 130, 35],
       ["Hair Mask", "Moisturizing mask for soft, healthy hair.", 280, 45],
@@ -263,7 +255,6 @@ const shopCatalog = [
     home_service_available: 0,
     home_service_area: "",
     home_service_fee: 0,
-    images: ["images/shops/barber-2.svg", "images/shops/barber-1.svg"],
     services: [
       ["Opening Promo Cut", "Introductory haircut package for early customers.", 90, 30]
     ]
@@ -285,7 +276,6 @@ const shopCatalog = [
     home_service_available: 0,
     home_service_area: "",
     home_service_fee: 0,
-    images: ["images/shops/salon-2.svg"],
     services: [
       ["Haircut", "Wash and cut service.", 120, 30]
     ]
@@ -320,11 +310,7 @@ for (const shop of shopCatalog) {
   }
   shopIds.set(shop.name, shopId);
 
-  await connection.execute("DELETE FROM shop_images WHERE shop_id = ?", [shopId]);
-  for (const imagePath of shop.images) {
-    await connection.execute("INSERT INTO shop_images (shop_id, image_path) VALUES (?, ?)", [shopId, imagePath]);
-  }
-
+  // Shop photos are managed by owners from their dashboard; seeding never creates demo images.
   for (const [name, description, price, duration] of shop.services) {
     const [[service]] = await connection.execute(
       "SELECT id FROM services WHERE shop_id = ? AND name = ? LIMIT 1", [shopId, name]
@@ -372,8 +358,8 @@ for (const [shopName, email, rating, comment, minutesAgo] of reviewCatalog) {
   if (!shopId || !customerUserId) continue;
   const createdAt = new Date(Date.now() - minutesAgo * 60 * 1000);
   await connection.execute(
-    `INSERT INTO reviews (shop_id,user_id,rating,comment,created_at) VALUES (?,?,?,?,?) AS new
-     ON DUPLICATE KEY UPDATE rating=new.rating, comment=new.comment, created_at=new.created_at`,
+    `INSERT INTO reviews (shop_id,user_id,rating,comment,created_at) VALUES (?,?,?,?,?)
+     ON DUPLICATE KEY UPDATE rating=VALUES(rating), comment=VALUES(comment), created_at=VALUES(created_at)`,
     [shopId, customerUserId, rating, comment, createdAt]
   );
 }

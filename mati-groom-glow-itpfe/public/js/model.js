@@ -99,4 +99,31 @@ export class Model {
     this.state.user = data.user;
     this.notify();
   }
+  async uploadShopImages(shopId, files) {
+    const body = new FormData();
+    for (const file of files) body.append("images", file);
+    return api(`/shops/${encodeURIComponent(shopId)}/images`, { method: "POST", body });
+  }
+  async replaceShopImage(shopId, imageId, file) {
+    const body = new FormData();
+    body.append("image", file);
+    return api(`/shops/${encodeURIComponent(shopId)}/images/${encodeURIComponent(imageId)}`, { method: "PUT", body });
+  }
+  async deleteShopImage(shopId, imageId) {
+    return api(`/shops/${encodeURIComponent(shopId)}/images/${encodeURIComponent(imageId)}`, { method: "DELETE" });
+  }
+  async uploadProfileImage(file) {
+    const body = new FormData();
+    body.append("avatar", file);
+    const data = await api("/users/me/avatar", { method: "POST", body });
+    this.state.user = data.user;
+    this.notify();
+    return data;
+  }
+  async deleteProfileImage() {
+    const data = await api("/users/me/avatar", { method: "DELETE" });
+    this.state.user = data.user;
+    this.notify();
+    return data;
+  }
 }

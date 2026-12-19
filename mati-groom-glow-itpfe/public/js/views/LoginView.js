@@ -5,7 +5,7 @@ export class LoginView extends View {
   render() {
     const requestedRole = new URLSearchParams(location.search).get("role") === "owner" ? "owner" : "customer";
     super.render(`<main class="auth-page auth-page-split">
-      <section class="auth-story"><span class="auth-story-mark">M<span>G</span></span><span class="eyebrow">Mati City · Davao Oriental</span><h2>Look sharp.<br>Feel like yourself.</h2><p>Find local barbershops and salons, check chair availability, and plan your visit.</p><a href="shops.html">Explore the shop map <span aria-hidden="true">→</span></a></section>
+      <section class="auth-story"><img class="auth-story-logo" src="images/mg-logo.png" alt="MG Barbershop &amp; Salon logo" width="168" height="112"><span class="eyebrow">Mati City · Davao Oriental</span><h2>Look sharp.<br>Feel like yourself.</h2><p>Find local barbershops and salons, check chair availability, and plan your visit.</p><a href="shops.html">Explore the shop map <span aria-hidden="true">→</span></a></section>
       <form id="login-form" class="card auth-card">
         <span class="eyebrow">Welcome back</span><h1>Sign in</h1><p class="auth-intro">Sign in to manage your account and discover local shops.</p>
         <div class="field">

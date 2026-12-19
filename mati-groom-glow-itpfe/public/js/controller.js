@@ -1,5 +1,6 @@
 import { Model } from "./model.js";
 import { validateEmail, validatePassword, validateRequiredShopFields, validateServicePrice, validateRating, validateReviewComment } from "./logic.js";
+import { validateImageFileClient } from "./imageUtils.js";
 
 export class Controller {
   constructor(model) { this.model = model; }
@@ -134,5 +135,27 @@ export class Controller {
     const name = data.get("name")?.trim();
     if (!name) throw new Error("Name is required.");
     await this.model.updateProfile({ name, phone: data.get("phone") });
+  }
+  async uploadShopImages(shopId, files) {
+    if (!files?.length) throw new Error("Choose at least one image to upload.");
+    const error = files.map(validateImageFileClient).find(Boolean);
+    if (error) throw new Error(error);
+    return this.model.uploadShopImages(shopId, files);
+  }
+  async replaceShopImage(shopId, imageId, file) {
+    const error = validateImageFileClient(file);
+    if (error) throw new Error(error);
+    return this.model.replaceShopImage(shopId, imageId, file);
+  }
+  async deleteShopImage(shopId, imageId) {
+    return this.model.deleteShopImage(shopId, imageId);
+  }
+  async uploadProfileImage(file) {
+    const error = validateImageFileClient(file);
+    if (error) throw new Error(error);
+    return this.model.uploadProfileImage(file);
+  }
+  async deleteProfileImage() {
+    return this.model.deleteProfileImage();
   }
 }

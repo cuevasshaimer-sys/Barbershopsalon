@@ -53,6 +53,7 @@ app.use("/api", homeServiceRoutes);
 app.use("/api", customerRoutes);
 app.use("/api", mapRoutes);
 
+app.use("/uploads", express.static(path.join(__dirname, "uploads"), { dotfiles: "deny", index: false }));
 app.use(express.static(path.join(__dirname, "public")));
 app.use(notFound);
 app.use(errorHandler);

@@ -1,4 +1,19 @@
 import { pool } from "../config/database.js";
+import {
+  deleteStoredUpload,
+  MAX_SHOP_IMAGES,
+  removeUploadedFiles,
+  uploadedImageUrl,
+  validateUploadedImage
+} from "../middleware/uploadMiddleware.js";
+
+async function shopImagesFor(shopId) {
+  const [images] = await pool.execute(
+    "SELECT id,image_path FROM shop_images WHERE shop_id=? ORDER BY id",
+    [shopId]
+  );
+  return images;
+}
 
 export async function listShops(req, res, next) {
   try {
@@ -249,8 +264,115 @@ function validateServices(services) {
 
 export async function deleteShop(req, res, next) {
   try {
+    const [images] = await pool.execute("SELECT image_path FROM shop_images WHERE shop_id=?", [req.params.id]);
     const [result] = await pool.execute("DELETE FROM shops WHERE id=?", [req.params.id]);
     if (!result.affectedRows) return res.status(404).json({ error: "Shop not found." });
+    for (const image of images) await deleteStoredUpload(image.image_path);
     res.status(204).end();
+  } catch (error) { next(error); }
+}
+
+export async function uploadShopImages(req, res, next) {
+  const files = Array.isArray(req.files) ? req.files : [];
+  let persisted = false;
+  try {
+    if (!files.length) return res.status(400).json({ error: "Choose at least one image to upload." });
+    for (const file of files) {
+      const validationError = await validateUploadedImage(file);
+      if (validationError) {
+        removeUploadedFiles(files);
+        return res.status(400).json({ error: validationError });
+      }
+    }
+    const shopId = req.params.id;
+    const [[existing]] = await pool.execute(
+      "SELECT COUNT(*) AS total FROM shop_images WHERE shop_id=?",
+      [shopId]
+    );
+    const existingCount = Number(existing?.total) || 0;
+    if (existingCount + files.length > MAX_SHOP_IMAGES) {
+      removeUploadedFiles(files);
+      const remaining = Math.max(0, MAX_SHOP_IMAGES - existingCount);
+      return res.status(400).json({
+        error: remaining
+          ? `This shop can have up to ${MAX_SHOP_IMAGES} photos. You can add ${remaining} more.`
+          : `This shop already has the maximum of ${MAX_SHOP_IMAGES} photos. Delete a photo before adding more.`
+      });
+    }
+    const connection = await pool.getConnection();
+    try {
+      await connection.beginTransaction();
+      for (const file of files) {
+        await connection.execute(
+          "INSERT INTO shop_images (shop_id,image_path) VALUES (?,?)",
+          [shopId, uploadedImageUrl(file, "shops")]
+        );
+      }
+      await connection.commit();
+      persisted = true;
+    } catch (error) {
+      await connection.rollback();
+      throw error;
+    } finally {
+      connection.release();
+    }
+    const images = await shopImagesFor(shopId);
+    res.status(201).json({
+      message: `${files.length} shop photo${files.length === 1 ? "" : "s"} uploaded.`,
+      images
+    });
+  } catch (error) {
+    if (!persisted) removeUploadedFiles(files);
+    next(error);
+  }
+}
+
+export async function replaceShopImage(req, res, next) {
+  const file = req.file;
+  let persisted = false;
+  try {
+    if (!file) return res.status(400).json({ error: "Choose a replacement image." });
+    const validationError = await validateUploadedImage(file);
+    if (validationError) {
+      removeUploadedFiles([file]);
+      return res.status(400).json({ error: validationError });
+    }
+    const [rows] = await pool.execute(
+      "SELECT id,image_path FROM shop_images WHERE id=? AND shop_id=?",
+      [req.params.imageId, req.params.id]
+    );
+    if (!rows.length) {
+      removeUploadedFiles([file]);
+      return res.status(404).json({ error: "Shop photo not found for this shop." });
+    }
+    const newPath = uploadedImageUrl(file, "shops");
+    await pool.execute(
+      "UPDATE shop_images SET image_path=? WHERE id=? AND shop_id=?",
+      [newPath, req.params.imageId, req.params.id]
+    );
+    persisted = true;
+    await deleteStoredUpload(rows[0].image_path);
+    const images = await shopImagesFor(req.params.id);
+    res.json({ message: "Shop photo replaced.", images });
+  } catch (error) {
+    if (file && !persisted) removeUploadedFiles([file]);
+    next(error);
+  }
+}
+
+export async function deleteShopImage(req, res, next) {
+  try {
+    const [rows] = await pool.execute(
+      "SELECT id,image_path FROM shop_images WHERE id=? AND shop_id=?",
+      [req.params.imageId, req.params.id]
+    );
+    if (!rows.length) return res.status(404).json({ error: "Shop photo not found for this shop." });
+    await pool.execute(
+      "DELETE FROM shop_images WHERE id=? AND shop_id=?",
+      [req.params.imageId, req.params.id]
+    );
+    await deleteStoredUpload(rows[0].image_path);
+    const images = await shopImagesFor(req.params.id);
+    res.json({ message: "Shop photo deleted.", images });
   } catch (error) { next(error); }
 }

@@ -80,6 +80,8 @@
     gap: 14px;
     overflow: visible;
   }
+  .sidebar-brand { padding: 0; }
+  .sidebar-logo { max-width: 150px; }
   .sidebar-profile { padding: 0 0 12px; }
   .sidebar-nav { flex-direction: row; flex-wrap: wrap; gap: 6px; flex: none; }
   .sidebar-nav a { width: auto; padding: 9px 12px; font-size: .8rem; gap: 7px; border: 1px solid rgba(255, 250, 242, .1); }
@@ -146,7 +148,7 @@
   .footer-bottom { font-size: .74rem; }
 
   .auth-story { padding: 36px 22px 40px; }
-  .auth-story-mark { width: 48px; height: 48px; font-size: 1.05rem; margin-bottom: 18px; }
+  .auth-story-logo { width: 132px; margin-bottom: 18px; }
   .auth-card { width: calc(100% - 28px); margin: 22px auto 36px; padding: 26px 20px; }
   .auth-card h1 { font-size: 1.95rem; }
 
@@ -183,11 +185,23 @@
   .service-entry { grid-template-columns: minmax(0, 1fr); }
   .location-map { height: 300px; }
   .form-card .form-actions .btn { width: 100%; }
+  .shop-photo-grid { grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 10px; }
+  .shop-photo-preview-grid { grid-template-columns: repeat(auto-fill, minmax(122px, 1fr)); }
+  .shop-photo-toolbar { align-items: flex-start; }
+  .shop-photo-add { width: 100%; }
+  .shop-photo-card-actions .btn { flex: 1 1 100%; }
+  .shop-photo-replace-compare { gap: 8px; }
+  .shop-photo-replace-compare > .icon { transform: rotate(90deg); }
+  .shop-photo-replace-compare figure { width: 100%; }
+  .shop-photo-preview-actions .btn { flex: 1 1 auto; }
+  .profile-photo-preview { flex-direction: column; text-align: center; }
+  .profile-photo-preview-copy { align-items: center; }
 }
 
 @media (max-width: 560px) {
   .brand-name { font-size: 1.06rem; }
-  .brand-mark { width: 38px; height: 38px; }
+  .brand-logo { height: 44px; }
+  .footer-brand .brand-logo { height: 50px; }
   .nav-inner { height: 70px; }
   .sidebar { top: 70px; }
   .dashboard-map { height: 320px; }

@@ -9,6 +9,8 @@ import { RegisterView } from "./views/RegisterView.js";
 import { DashboardView } from "./views/DashboardView.js";
 import { AdminView } from "./views/AdminView.js";
 import { ProfileView } from "./views/ProfileView.js";
+import { ShopPhotoManager } from "./photoManager.js";
+import { ProfilePhotoManager } from "./profilePhotoManager.js";
 import { icon } from "./icons.js";
 
 const model = new Model();
@@ -22,7 +24,7 @@ function nav() {
   header.id = "top";
   const activeKey = ["home"].includes(page) ? "home" : ["shops", "details"].includes(page) ? "shops" : "";
   header.innerHTML = `<nav class="navbar" aria-label="Main navigation"><div class="container nav-inner">
-    <a class="brand" href="index.html"><span class="brand-mark" aria-hidden="true">${icon("scissors", 20)}</span><span class="brand-name">Mati <em>Groom &amp; Glow</em></span></a>
+    <a class="brand" href="index.html"><img class="brand-logo" src="images/mg-logo.png" alt="MG Barbershop &amp; Salon logo" width="78" height="52"><span class="brand-name">Mati <em>Groom &amp; Glow</em></span></a>
     <button class="nav-toggle" type="button" aria-label="Toggle navigation" aria-controls="main-navigation" aria-expanded="false">${icon("menu", 22)}</button>
     <div class="nav-menu" id="main-navigation">
       <div class="nav-links">
@@ -67,7 +69,7 @@ function footer() {
   footer.className = "footer";
   footer.innerHTML = `<div class="container footer-container"><div class="footer-grid">
     <section class="footer-about">
-      <a class="footer-brand" href="index.html"><span class="brand-mark" aria-hidden="true">${icon("scissors", 20)}</span><span class="brand-name">Mati <em>Groom &amp; Glow</em></span></a>
+      <a class="footer-brand" href="index.html"><img class="brand-logo footer-logo" src="images/mg-logo.png" alt="MG Barbershop &amp; Salon logo" width="90" height="60"><span class="brand-name">Mati <em>Groom &amp; Glow</em></span></a>
       <p>Find a barber or salon that fits your day. Explore trusted local services and current chair availability around Mati City.</p>
       <div class="footer-location">${icon("pin", 15)} Mati City, Davao Oriental</div>
     </section>
@@ -97,6 +99,30 @@ function showFeedback(element, message, type) {
   element.textContent = message;
   element.className = `alert alert-${type}`;
 }
+
+function scrollToLocationHash(behavior = "auto") {
+  if (!location.hash) return;
+  let id;
+  try {
+    id = decodeURIComponent(location.hash.slice(1));
+  } catch (error) {
+    id = location.hash.slice(1);
+  }
+  if (!id) return;
+  const target = document.getElementById(id);
+  if (!target) return;
+  if (behavior === "smooth") {
+    target.scrollIntoView({ behavior: "smooth", block: "start" });
+    return;
+  }
+  const root = document.documentElement;
+  const previousBehavior = root.style.scrollBehavior;
+  root.style.scrollBehavior = "auto";
+  target.scrollIntoView({ behavior: "auto", block: "start" });
+  root.style.scrollBehavior = previousBehavior;
+}
+
+window.addEventListener("hashchange", () => scrollToLocationHash("smooth"));
 
 nav();
 footer();
@@ -138,8 +164,10 @@ async function start() {
     const view = new HomeView(app);
     model.subscribe((state) => view.render(state));
     view.render(model.state);
+    scrollToLocationHash("auto");
     try { await model.loadShops(); }
     catch (error) { view.renderError(`Unable to load local shops: ${error.message}`); }
+    finally { scrollToLocationHash("auto"); }
     view.addHandler("submit", "#home-search", (event) => {
       event.preventDefault();
       const search = new FormData(event.target).get("search") || "";
@@ -275,14 +303,55 @@ async function start() {
     }
     const view = new ShopFormView(app);
     view.render(existingShop);
+    const photoManager = new ShopPhotoManager(view.root.querySelector("#shop-photo-manager"), {
+      shopId: existingShop?.id ?? null,
+      images: existingShop?.images || [],
+      controller
+    });
+    photoManager.mount();
+    if (page === "edit-shop") {
+      const params = new URLSearchParams(location.search);
+      if (params.get("created") === "1") {
+        showFeedback(
+          document.querySelector("#form-message"),
+          params.get("photoError")
+            ? `Listing saved, but the selected photos could not be uploaded: ${params.get("photoError")}`
+            : "Listing saved. You can now upload and manage your shop photos below.",
+          params.get("photoError") ? "error" : "success"
+        );
+      }
+      if (location.hash === "#shop-photos") {
+        requestAnimationFrame(() => document.querySelector("#shop-photos")?.scrollIntoView({ behavior: "smooth", block: "start" }));
+      }
+    }
     view.addHandler("submit", "#shop-form", async (event) => {
       event.preventDefault();
-      const button = event.target.querySelector('button[type="submit"]');
+      const form = event.target;
+      const button = form.querySelector('button[type="submit"]');
+      const id = page === "edit-shop" ? new URLSearchParams(location.search).get("id") : null;
+      const pendingFiles = photoManager.getPendingFiles();
       if (button) button.disabled = true;
       try {
-        const id = page === "edit-shop" ? new URLSearchParams(location.search).get("id") : null;
-        await controller.saveShop(event.target, id);
-        showFeedback(document.querySelector("#form-message"), "Your listing has been sent for administrator review.", "success");
+        const result = await controller.saveShop(form, id);
+        if (!id) {
+          let uploadError = "";
+          if (pendingFiles.length && result?.id) {
+            try {
+              await controller.uploadShopImages(result.id, pendingFiles);
+            } catch (error) {
+              uploadError = error.message;
+            }
+          }
+          const query = new URLSearchParams({ id: String(result.id), created: "1" });
+          if (uploadError) query.set("photoError", uploadError);
+          location.href = `edit-shop.html?${query.toString()}#shop-photos`;
+          return;
+        }
+        showFeedback(
+          document.querySelector("#form-message"),
+          "Your listing has been saved and sent for administrator review. Your shop photos were not changed.",
+          "success"
+        );
       } catch (error) {
         showFeedback(document.querySelector("#form-message"), error.message, "error");
       } finally {
@@ -410,6 +479,14 @@ async function start() {
     if (!model.state.user) { location.href = "login.html"; return; }
     const view = new ProfileView(app);
     view.render(model.state.user);
+    let photoManager;
+    const mountPhotoManager = () => {
+      if (photoManager) photoManager.destroy();
+      const managerRoot = view.root.querySelector("#profile-photo-manager");
+      photoManager = new ProfilePhotoManager(managerRoot, { controller, user: model.state.user });
+      photoManager.mount();
+    };
+    mountPhotoManager();
     view.addHandler("submit", "#profile-form", async (event) => {
       event.preventDefault();
       const button = event.target.querySelector('button[type="submit"]');
@@ -417,6 +494,7 @@ async function start() {
       try {
         await controller.updateProfile(event.target);
         view.render(model.state.user);
+        mountPhotoManager();
         showFeedback(document.querySelector("#profile-message"), "Your profile has been updated.", "success");
       } catch (error) {
         showFeedback(document.querySelector("#profile-message"), error.message, "error");

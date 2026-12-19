@@ -5,7 +5,7 @@ export class RegisterView extends View {
   render() {
     const defaultRole = new URLSearchParams(location.search).get("role") === "owner" ? "owner" : "customer";
     super.render(`<main class="auth-page auth-page-split">
-      <section class="auth-story"><span class="auth-story-mark">M<span>G</span></span><span class="eyebrow">Good grooming, close to home</span><h2>Find your place<br>in Mati.</h2><p>Create an account to find nearby services, or join as an owner and put your business on the map.</p><a href="shops.html">Browse local shops <span aria-hidden="true">→</span></a></section>
+      <section class="auth-story"><img class="auth-story-logo" src="images/mg-logo.png" alt="MG Barbershop &amp; Salon logo" width="168" height="112"><span class="eyebrow">Good grooming, close to home</span><h2>Find your place<br>in Mati.</h2><p>Create an account to find nearby services, or join as an owner and put your business on the map.</p><a href="shops.html">Browse local shops <span aria-hidden="true">→</span></a></section>
       <form id="register-form" class="card auth-card">
         <span class="eyebrow">Join the local directory</span><h1>Create an account</h1><p class="auth-intro">Choose the account type that fits how you’ll use Mati Groom & Glow.</p>
         <div class="field"><label for="name">Full name</label><input id="name" name="name" autocomplete="name" maxlength="120" required></div>

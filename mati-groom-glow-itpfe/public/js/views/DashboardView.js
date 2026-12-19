@@ -41,8 +41,11 @@ function firstName(name) {
 function sidebarMarkup(user, role, links, footerLabel = "My Profile") {
   const roleLabel = role === "owner" ? "Shop Owner" : role === "admin" ? "Administrator" : "Customer";
   return `<aside class="sidebar">
+    <a class="sidebar-brand" href="index.html"><img class="sidebar-logo" src="images/mg-logo.png" alt="MG Barbershop &amp; Salon logo" width="200" height="133"></a>
     <div class="sidebar-profile">
-      <span class="sidebar-avatar" aria-hidden="true">${escapeHtml(initials(user?.name || roleLabel, "MG"))}</span>
+      ${user?.profile_image
+        ? `<img class="sidebar-avatar sidebar-avatar-img" src="${escapeHtml(user.profile_image)}" alt="${escapeHtml(user.name || roleLabel)} profile picture">`
+        : `<span class="sidebar-avatar" aria-hidden="true">${escapeHtml(initials(user?.name || roleLabel, "MG"))}</span>`}
       <div class="sidebar-user"><strong>${escapeHtml(user?.name || roleLabel)}</strong><small>${roleLabel}</small></div>
     </div>
     <nav class="sidebar-nav" aria-label="Dashboard navigation">
@@ -147,6 +150,7 @@ function ownerStatusCard(shop) {
       </div>
       <div class="status-actions">
         <a class="btn btn-outline btn-sm" href="edit-shop.html?id=${id}">${icon("edit", 14)} Edit Listing</a>
+        <a class="btn btn-outline btn-sm" href="edit-shop.html?id=${id}#shop-photos">${icon("image", 14)} Shop Photos</a>
         ${status === "approved" ? `<a class="btn btn-outline btn-sm" href="shop-details.html?id=${id}">View Public Page ${icon("arrow", 14)}</a>` : ""}
       </div>
     </div>
@@ -210,6 +214,7 @@ export class DashboardView extends View {
               <div class="dash-section-head"><div><span class="eyebrow">Shortcuts</span><h2>Quick Actions</h2></div></div>
               <div class="quick-actions">
                 ${quickAction(editHref, "edit", "Update Shop Info", "Edit details, hours, and map pin")}
+                ${quickAction(`${editHref}#shop-photos`, "image", "Manage Shop Photos", "Upload, replace, or remove shop photos")}
                 ${quickAction(editHref, "scissors", "Manage Services", "Add or update services and prices")}
                 ${quickAction("#reviews", "message", "View Reviews", "Read what customers are saying")}
                 ${quickAction("add-shop.html", "plus", "Add New Shop", "Submit another local business")}

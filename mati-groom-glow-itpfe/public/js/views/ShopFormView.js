@@ -56,6 +56,11 @@ export class ShopFormView extends View {
           </div>
         </fieldset>
         <fieldset class="services-fieldset"><legend>Services and pricing</legend><p class="field-hint">Add the services customers can book or ask for at your shop.</p><div id="services-list">${services.map((service, index) => serviceField(service, index)).join("")}</div><button class="btn btn-outline add-service" type="button">+ Add a service</button></fieldset>
+        <fieldset class="shop-photos-fieldset" id="shop-photos">
+          <legend>Shop photos</legend>
+          <p class="field-hint">Upload real photos of your storefront, interior, or team. Shop photos are used only in your shop’s gallery and details — never as page backgrounds, and they stay separate from your personal profile picture.</p>
+          <div id="shop-photo-manager" class="shop-photo-manager"></div>
+        </fieldset>
         <h2 class="form-subheading">Pin your location</h2>
         <p class="field-hint">Click the map at your entrance. The pin helps nearby customers find your shop.</p>
         <div id="shop-location-map" class="location-map" role="application" aria-label="Choose your shop location on the map"></div>

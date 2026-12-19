@@ -1,15 +1,11 @@
 import { icon, starsMarkup } from "../icons.js";
 import { escapeHtml, formatDate, formatHours, initials, priceRange } from "../logic.js";
 
-const fallbackImages = {
-  Barbershop: ["images/shops/barber-1.svg", "images/shops/barber-2.svg", "images/shops/barber-3.svg"],
-  Salon: ["images/shops/salon-1.svg", "images/shops/salon-2.svg", "images/shops/salon-3.svg"]
-};
+export const SHOP_IMAGE_PLACEHOLDER = "images/shops/shop-placeholder.svg";
 
-export function shopImage(shop, variant = 0) {
-  if (variant === 0 && shop.image_path) return shop.image_path;
-  const set = fallbackImages[shop.category] || fallbackImages.Barbershop;
-  return set[(Number(shop.id) || 0) % set.length] || set[0];
+// Only real photos uploaded by the owning shop are shown; otherwise use the clean placeholder.
+export function shopImage(shop) {
+  return shop?.image_path || SHOP_IMAGE_PLACEHOLDER;
 }
 
 export function categoryIcon(category, size = 14) {

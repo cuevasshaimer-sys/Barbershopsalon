@@ -6,6 +6,7 @@ CREATE TABLE IF NOT EXISTS users (
   name VARCHAR(120) NOT NULL,
   email VARCHAR(190) NOT NULL UNIQUE,
   phone VARCHAR(30) NULL,
+  profile_image VARCHAR(255) NULL,
   password_hash VARCHAR(255) NOT NULL,
   role ENUM('customer','owner','admin') NOT NULL DEFAULT 'customer',
   account_status ENUM('pending','approved','rejected') NOT NULL DEFAULT 'approved',

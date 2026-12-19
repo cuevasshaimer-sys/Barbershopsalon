@@ -16,16 +16,15 @@
   position: relative;
 }
 .brand { display: inline-flex; align-items: center; gap: 10px; flex-shrink: 0; }
-.brand-mark {
-  width: 42px;
-  height: 42px;
-  border-radius: 50%;
-  display: grid;
-  place-items: center;
-  background: var(--espresso);
-  color: var(--gold);
-  box-shadow: 0 8px 20px rgba(36, 26, 23, .18);
+.brand-logo {
+  height: 52px;
+  width: auto;
+  max-width: 100%;
+  aspect-ratio: 3 / 2;
+  object-fit: contain;
+  filter: drop-shadow(0 6px 10px rgba(36, 26, 23, .22));
   flex-shrink: 0;
+  display: block;
 }
 .brand-name {
   font-family: var(--heading-font);

@@ -10,12 +10,10 @@
   padding-bottom: 42px;
 }
 .footer-brand { display: inline-flex; align-items: center; gap: 10px; margin-bottom: 16px; }
-.footer-brand .brand-mark {
-  background: var(--gold);
-  color: var(--espresso);
-  box-shadow: none;
-  width: 40px;
-  height: 40px;
+.footer-brand .brand-logo {
+  height: 60px;
+  width: auto;
+  filter: drop-shadow(0 6px 12px rgba(0, 0, 0, .35));
 }
 .footer-brand .brand-name { color: #fffaf2; font-size: 1.2rem; }
 .footer-brand .brand-name em { color: var(--gold); }

@@ -1,7 +1,15 @@
 import bcrypt from "bcrypt";
 import { pool } from "../config/database.js";
+import {
+  deleteStoredUpload,
+  removeUploadedFiles,
+  uploadedImageUrl,
+  validateUploadedImage
+} from "../middleware/uploadMiddleware.js";
 
-const safeUser = ({ id, name, email, phone, role, account_status, created_at }) => ({ id, name, email, phone, role, account_status, created_at });
+const safeUser = ({ id, name, email, phone, profile_image = null, role, account_status, created_at }) => ({
+  id, name, email, phone, profile_image, role, account_status, created_at
+});
 const roleLabels = { customer: "Customer", owner: "Shop Owner", admin: "Administrator" };
 
 export async function register(req, res, next) {
@@ -67,17 +75,69 @@ export function logout(req, res) {
   });
 }
 
-export function me(req, res) {
-  res.json({ user: req.session?.user || null });
+export async function me(req, res, next) {
+  if (!req.session?.user) return res.json({ user: null });
+  try {
+    const [rows] = await pool.execute(
+      "SELECT id,name,email,phone,profile_image,role,account_status,created_at FROM users WHERE id=?",
+      [req.session.user.id]
+    );
+    if (!rows.length) return res.json({ user: null });
+    req.session.user = safeUser(rows[0]);
+    res.json({ user: req.session.user });
+  } catch (error) { next(error); }
 }
 
 export async function updateProfile(req, res, next) {
   try {
     const { name, phone } = req.body;
     if (!name?.trim()) return res.status(400).json({ error: "Name is required." });
-    await pool.execute("UPDATE users SET name = ?, phone = ? WHERE id = ?", [name.trim(), phone || "", req.session.user.id]);
-    req.session.user.name = name.trim();
-    req.session.user.phone = phone || "";
+    const userId = req.session.user.id;
+    await pool.execute("UPDATE users SET name = ?, phone = ? WHERE id = ?", [name.trim(), phone || "", userId]);
+    const [[account]] = await pool.execute(
+      "SELECT id,name,email,phone,profile_image,role,account_status,created_at FROM users WHERE id = ?",
+      [userId]
+    );
+    req.session.user = safeUser(account || { ...req.session.user, name: name.trim(), phone: phone || "" });
     res.json({ user: req.session.user });
+  } catch (error) { next(error); }
+}
+
+export async function uploadProfileImage(req, res, next) {
+  let saved = false;
+  try {
+    if (!req.file) return res.status(400).json({ error: "Choose a profile picture to upload." });
+    const validationError = await validateUploadedImage(req.file);
+    if (validationError) {
+      removeUploadedFiles([req.file]);
+      return res.status(400).json({ error: validationError });
+    }
+    const userId = req.session.user.id;
+    const [rows] = await pool.execute("SELECT profile_image FROM users WHERE id = ?", [userId]);
+    if (!rows.length) {
+      removeUploadedFiles([req.file]);
+      return res.status(404).json({ error: "User account not found." });
+    }
+    const newPath = uploadedImageUrl(req.file, "profiles");
+    await pool.execute("UPDATE users SET profile_image = ? WHERE id = ?", [newPath, userId]);
+    saved = true;
+    await deleteStoredUpload(rows[0].profile_image);
+    req.session.user = { ...req.session.user, profile_image: newPath };
+    res.json({ user: req.session.user, message: "Profile picture updated." });
+  } catch (error) {
+    if (req.file && !saved) removeUploadedFiles([req.file]);
+    next(error);
+  }
+}
+
+export async function deleteProfileImage(req, res, next) {
+  try {
+    const userId = req.session.user.id;
+    const [rows] = await pool.execute("SELECT profile_image FROM users WHERE id = ?", [userId]);
+    if (!rows.length) return res.status(404).json({ error: "User account not found." });
+    await pool.execute("UPDATE users SET profile_image = NULL WHERE id = ?", [userId]);
+    await deleteStoredUpload(rows[0].profile_image);
+    req.session.user = { ...req.session.user, profile_image: null };
+    res.json({ user: req.session.user, message: "Profile picture removed." });
   } catch (error) { next(error); }
 }

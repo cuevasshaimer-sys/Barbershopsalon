@@ -80,8 +80,11 @@ export class AdminView extends View {
 
     super.render(`<main class="dashboard-shell">
       <aside class="sidebar">
+        <a class="sidebar-brand" href="index.html"><img class="sidebar-logo" src="images/mg-logo.png" alt="MG Barbershop &amp; Salon logo" width="200" height="133"></a>
         <div class="sidebar-profile">
-          <span class="sidebar-avatar" aria-hidden="true">${escapeHtml(initials(user.name || "Admin", "AD"))}</span>
+          ${user.profile_image
+            ? `<img class="sidebar-avatar sidebar-avatar-img" src="${escapeHtml(user.profile_image)}" alt="${escapeHtml(user.name || "Administrator")} profile picture">`
+            : `<span class="sidebar-avatar" aria-hidden="true">${escapeHtml(initials(user.name || "Admin", "AD"))}</span>`}
           <div class="sidebar-user"><strong>${escapeHtml(user.name || "Administrator")}</strong><small>Administrator</small></div>
         </div>
         <nav class="sidebar-nav" aria-label="Admin navigation">

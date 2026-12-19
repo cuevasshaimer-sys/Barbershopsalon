@@ -13,12 +13,26 @@ export async function ownerShops(req, res, next) {
     const [services] = await pool.execute(
       `SELECT services.* FROM services JOIN shops ON shops.id=services.shop_id
        WHERE shops.owner_id=? ORDER BY services.name`, [req.session.user.id]);
+    const [images] = await pool.execute(
+      `SELECT si.id,si.shop_id,si.image_path FROM shop_images si
+       JOIN shops s ON s.id=si.shop_id WHERE s.owner_id=? ORDER BY si.id`, [req.session.user.id]);
     const servicesByShop = new Map();
     for (const service of services) {
       if (!servicesByShop.has(service.shop_id)) servicesByShop.set(service.shop_id, []);
       servicesByShop.get(service.shop_id).push(service);
     }
-    res.json({ shops: rows.map((shop) => ({ ...shop, services: servicesByShop.get(shop.id) || [] })) });
+    const imagesByShop = new Map();
+    for (const image of images) {
+      if (!imagesByShop.has(image.shop_id)) imagesByShop.set(image.shop_id, []);
+      imagesByShop.get(image.shop_id).push({ id: image.id, image_path: image.image_path });
+    }
+    res.json({
+      shops: rows.map((shop) => ({
+        ...shop,
+        services: servicesByShop.get(shop.id) || [],
+        images: imagesByShop.get(shop.id) || []
+      }))
+    });
   } catch (error) { next(error); }
 }
 
@@ -53,7 +67,8 @@ export async function adminActivity(req, res, next) {
 export async function pendingShops(req, res, next) {
   try {
     const [rows] = await pool.execute(
-      `SELECT s.*,c.name AS category,u.name AS owner_name,u.email AS owner_email
+      `SELECT s.*,c.name AS category,u.name AS owner_name,u.email AS owner_email,
+              (SELECT image_path FROM shop_images WHERE shop_id=s.id ORDER BY id LIMIT 1) AS image_path
        FROM shops s JOIN categories c ON c.id=s.category_id JOIN users u ON u.id=s.owner_id
        WHERE s.status='pending' ORDER BY s.created_at ASC`);
     res.json({ shops: rows });

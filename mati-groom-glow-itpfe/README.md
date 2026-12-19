@@ -24,23 +24,29 @@ Mati Groom & Glow is a MySQL-backed barbershop and salon locator for Mati City, 
 6. If you already have an existing database, add the Shop Owner account approval field once:
    `mysql -u root -p mati_groom_glow < database/migrations/004_add_user_approval.sql`
    Do not run this migration after creating a fresh database from the updated schema.
-7. Copy `.env.example` to `.env` and set the database credentials and session secret.
-8. Install dependencies:
-   `npm install`
-9. (Optional) Create the first administrator in PowerShell:
-   ```powershell
-   $env:BOOTSTRAP_ADMIN_EMAIL = Read-Host "Administrator email"
-   $securePassword = Read-Host "Initial administrator password" -AsSecureString
-   $env:BOOTSTRAP_ADMIN_PASSWORD = [System.Net.NetworkCredential]::new("", $securePassword).Password
-   npm run create-admin
-   Remove-Item Env:BOOTSTRAP_ADMIN_EMAIL, Env:BOOTSTRAP_ADMIN_PASSWORD
-   ```
-   Use a strong password. The command refuses to overwrite an existing account or create a second administrator.
-10. Add or refresh synthetic test data:
-   `npm run seed`
-11. Start development mode:
-   `npm run dev`
-12. Open `http://localhost:3000`.
+7. If you already have an existing database, add separate user profile picture storage once:
+   `mysql -u root -p mati_groom_glow < database/migrations/005_add_user_profile_image.sql`
+   Do not run this migration after creating a fresh database from the updated schema.
+8. If you already have an existing database, remove the old synthetic demo shop images once:
+   `mysql -u root -p mati_groom_glow < database/migrations/006_remove_demo_shop_images.sql`
+   Do not run this migration after creating a fresh database from the updated schema.
+9. Copy `.env.example` to `.env` and set the database credentials and session secret.
+10. Install dependencies:
+    `npm install`
+11. (Optional) Create the first administrator in PowerShell:
+    ```powershell
+    $env:BOOTSTRAP_ADMIN_EMAIL = Read-Host "Administrator email"
+    $securePassword = Read-Host "Administrator password" -AsSecureString
+    $env:BOOTSTRAP_ADMIN_PASSWORD = [System.Net.NetworkCredential]::new("", $securePassword).Password
+    npm run create-admin
+    Remove-Item Env:BOOTSTRAP_ADMIN_EMAIL, Env:BOOTSTRAP_ADMIN_PASSWORD
+    ```
+    Use a strong password. The command refuses to overwrite an existing account or create a second administrator.
+12. Add or refresh synthetic test data:
+    `npm run seed`
+13. Start development mode:
+    `npm run dev`
+14. Open `http://localhost:3000`.
 
 ## Locator and shop-owner workflow
 
@@ -53,6 +59,9 @@ Mati Groom & Glow is a MySQL-backed barbershop and salon locator for Mati City, 
 - The login form has a "Log in as" selector with Customer and Shop Owner choices only. The single administrator account signs in with its administrator credentials without being listed as a public role choice.
 - New Shop Owner registrations start with pending account status and cannot sign in until an administrator approves the account under Manage Users. Customers are active immediately.
 - New or edited business listings remain hidden until an administrator approves them. Rejected listings include the administrator's review note.
+- Owners can upload, preview, replace, and delete real shop photos from **Edit Listing → Shop photos** in their dashboard. Each photo belongs only to that shop's owner; JPG, JPEG, PNG, and WEBP files up to 5 MB each are supported (up to 8 photos per shop). Photos are stored in `uploads/shops`, served from `/uploads`, and persist across refresh and login.
+- Shop details and directory cards use only the shop's own uploaded photos. When a shop has no uploads yet, a clean neutral placeholder is shown instead; no synthetic or randomly assigned images are used, and shop photos never become page backgrounds.
+- Profile pictures are separate from shop photos. Owners and other account holders can preview, upload, replace, or remove a personal profile picture on **My Profile**; it is stored in `uploads/profiles` and in `users.profile_image`.
 - The interactive map loads OpenStreetMap tiles through this app's cached `/api/map/tiles/{z}/{x}/{y}.png` proxy, with direct OpenStreetMap tile servers as fallbacks. If tiles are blocked or the network is offline, a built-in local Mati City overview map appears under the pins so searching, pin details, and the location picker still work. Shop search and address listings also remain available if the map library itself cannot load.
 
 ## Synthetic test accounts
