@@ -14,11 +14,10 @@ export class Model {
   notify() { this.subscribers.forEach((callback) => callback(this.state)); }
   async loadMe() { const data = await api("/auth/me"); this.state.user = data.user; this.notify(); }
   async loadShops(filters = {}) {
-    const params = new URLSearchParams();
-    for (const [key, value] of Object.entries(filters)) {
-      if (value !== undefined && value !== null && value !== "") params.set(key, value);
-    }
-    const query = params.toString();
+    const activeFilters = Object.entries(filters).filter(
+      ([, value]) => value !== undefined && value !== null && value !== ""
+    );
+    const query = new URLSearchParams(activeFilters).toString();
     const data = await api(`/shops${query ? `?${query}` : ""}`);
     this.state.shops = data.shops;
     this.state.shopsLoaded = true;

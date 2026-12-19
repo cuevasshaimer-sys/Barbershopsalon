@@ -15,7 +15,7 @@
   width: auto;
   filter: drop-shadow(0 6px 12px rgba(0, 0, 0, .35));
 }
-.footer-brand .brand-name { color: #fffaf2; font-size: 1.2rem; }
+.footer-brand .brand-name { color: var(--text-on-dark); font-size: 1.2rem; }
 .footer-brand .brand-name em { color: var(--gold); }
 .footer-about p {
   color: rgba(255, 250, 242, .72);
@@ -60,4 +60,4 @@
   color: rgba(255, 250, 242, .58);
 }
 .footer-top { color: var(--gold); font-weight: 600; }
-.footer-top:hover { color: #fffaf2; }
+.footer-top:hover { color: var(--text-on-dark); }

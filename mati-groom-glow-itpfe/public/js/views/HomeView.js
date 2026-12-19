@@ -1,6 +1,5 @@
 import { View } from "./View.js";
 import { icon } from "../icons.js";
-import { escapeHtml } from "../logic.js";
 import { disposeShopMaps, renderShopMap } from "../map.js";
 import { mapShowcase, shopCard } from "./partials.js";
 
@@ -16,6 +15,7 @@ export class HomeView extends View {
         : '<div class="empty card">Loading approved shops...</div>';
 
     super.render(`
+      <main class="home-page">
       <section class="hero" id="home">
         <div class="container hero-layout">
           <div class="hero-copy">
@@ -110,6 +110,7 @@ export class HomeView extends View {
           </div>
         </div>
       </section>
+      </main>
     `);
 
     renderShopMap(this.root.querySelector("#home-map"), shops);

@@ -1,5 +1,5 @@
 import { icon, starsMarkup } from "../icons.js";
-import { escapeHtml, formatDate, formatHours, initials, priceRange } from "../logic.js";
+import { escapeHtml, formatDate, initials, priceRange } from "../logic.js";
 
 export const SHOP_IMAGE_PLACEHOLDER = "images/shops/shop-placeholder.svg";
 
@@ -17,17 +17,26 @@ export function ratingNumber(value) {
 }
 
 export function shopCard(shop) {
-  const id = encodeURIComponent(shop.id);
-  const name = escapeHtml(shop.name);
-  const rating = ratingNumber(shop.average_rating);
-  const reviews = Number(shop.review_count) || 0;
-  const location = escapeHtml(shop.barangay || shop.address || "Mati City");
-  const category = escapeHtml(shop.category);
+  const {
+    id: rawId,
+    name: rawName,
+    average_rating,
+    review_count,
+    barangay,
+    address,
+    category: rawCategory
+  } = shop;
+  const id = encodeURIComponent(rawId);
+  const name = escapeHtml(rawName);
+  const rating = ratingNumber(average_rating);
+  const reviews = Number(review_count) || 0;
+  const location = escapeHtml(barangay || address || "Mati City");
+  const category = escapeHtml(rawCategory);
   const image = escapeHtml(shopImage(shop));
   return `<article class="shop-card">
     <a class="shop-card-media" href="shop-details.html?id=${id}" aria-label="View ${name}">
       <img src="${image}" alt="${name} – ${category} in Mati City" loading="lazy">
-      <span class="shop-card-category">${categoryIcon(shop.category, 14)} ${category}</span>
+      <span class="shop-card-category">${categoryIcon(rawCategory, 14)} ${category}</span>
     </a>
     <div class="shop-card-body">
       <h3><a href="shop-details.html?id=${id}">${name}</a></h3>
@@ -112,8 +121,4 @@ export function infoRow(iconName, label, valueHtml) {
     <span class="info-row-icon">${icon(iconName, 18)}</span>
     <div><span class="info-row-label">${escapeHtml(label)}</span><div class="info-row-value">${valueHtml}</div></div>
   </div>`;
-}
-
-export function formatHoursSafe(hours) {
-  return escapeHtml(formatHours(hours));
 }

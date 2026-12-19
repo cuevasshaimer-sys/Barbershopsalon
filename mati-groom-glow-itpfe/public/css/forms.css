@@ -23,8 +23,9 @@
 .form-subheading + .field-hint { margin-top: -10px; }
 .hours-fields { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
 .hours-fields > div { display: flex; flex-direction: column; gap: 4px; min-width: 0; }
-.hours-fields input { width: 100%; border: 1.5px solid var(--border); background: #fffdf9; border-radius: 12px; padding: 11px 12px; font-size: .88rem; }
-.hours-fields input:focus { outline: none; border-color: var(--gold); box-shadow: 0 0 0 4px rgba(214, 183, 122, .22); }
+.hours-fields label { font-size: .78rem; font-weight: 500; color: var(--muted); line-height: 1.4; }
+.hours-fields input { width: 100%; border: 1.5px solid var(--border); background: var(--surface-soft); border-radius: var(--radius-sm); padding: 11px 12px; font-size: .88rem; }
+.hours-fields input:focus { outline: none; border-color: var(--gold); box-shadow: 0 0 0 4px var(--gold-glow); }
 
 .home-service-fieldset legend { padding: 0 8px; }
 .home-service-toggle { display: flex; gap: 12px; align-items: flex-start; cursor: pointer; margin-bottom: 0; padding: 4px 0; }

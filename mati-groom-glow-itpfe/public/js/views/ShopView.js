@@ -1,6 +1,6 @@
 import { View } from "./View.js";
 import { icon } from "../icons.js";
-import { escapeHtml } from "../logic.js";
+import { escapeHtml, filterShops, sortShops } from "../logic.js";
 import { disposeShopMaps, renderShopMap } from "../map.js";
 import { mapShowcase, shopCard } from "./partials.js";
 
@@ -13,7 +13,13 @@ export class ShopView extends View {
   render(state) {
     disposeShopMaps(this.root);
     const filters = state.shopFilters || {};
-    const shops = state.shops || [];
+    // The API already applied keyword search (including service names); re-apply
+    // the structural filters locally and sort with the shared pure helpers.
+    const filteredShops = filterShops(state.shops || [], {
+      category: filters.category || "",
+      availableOnly: filters.availableOnly || ""
+    });
+    const shops = sortShops(filteredShops, filters.sort || "newest");
     const activeCategory = filters.category || "";
     const loading = !state.shopsLoaded;
 
