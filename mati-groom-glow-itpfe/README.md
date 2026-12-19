@@ -124,3 +124,76 @@ Activity 1 reviewed and strengthened the existing frontend without changing the 
 | HTML5 | `<!DOCTYPE html>`, `html lang`, `meta charset`, viewport, description, theme-color, semantic `header`, `nav`, `main`, `section`, `article`, `aside`, `footer`, `figure`/`figcaption`, `fieldset`/`legend`, `label for`/`id`, `alt`, `aria-*`, `loading="lazy"`, and `<noscript>`. |
 | CSS3 | Custom properties (CSS variables), Flexbox, CSS Grid, media queries for desktop/tablet/mobile, `clamp()`, `min()`, `calc()`, `aspect-ratio`, `object-fit`, gradients, `backdrop-filter`, `box-shadow`, `transition`, `transform`, `:focus-visible`, `::before`/`::after`, and reduced-motion support. |
 | JavaScript ES6+ | ES modules (`import`/`export`), `let`/`const`, arrow functions, template literals, object/array destructuring, spread/rest, default parameters, optional chaining, `Array.from`, `map()`, `filter()`, `reduce()`, `Object.entries()`, `URLSearchParams`, Promises with `async`/`await`, `try`/`catch` error handling, and classes. |
+
+## Activity 2 – Client-side logic: pure functions, validation, and Intl formatting
+
+Activity 2 keeps the existing design, HTML5/CSS3/ES6+ structure, backend routes, MySQL schema, API payload formats, and server-side validation intact while adding a reusable pure-function layer and consistent client-side form feedback.
+
+### Pure functions (`public/js/logic.js`)
+
+`public/js/logic.js` is organized as the pure client-side utility module. It contains no DOM, API, or database code, and its functions return new values/objects without changing the input objects or arrays.
+
+- Validation helpers: `isBlank`, `validateRequiredField`, `validateRequiredFields`, `validateEmail`/`getEmailError`, `validatePassword`/`getPasswordError`, `getConfirmPasswordError`, `validatePhoneNumber`/`getPhoneError`, `validateShopName`, `validateRequiredShopFields`, `validateServicePrice`, `validateRating`, and `validateReviewComment`.
+- Form-level validators return field-keyed error objects: `getLoginErrors`, `getRegistrationErrors`, `getProfileErrors`, `getShopErrors`, `getHomeServiceRequestErrors`, `getReviewErrors`, `getAvailabilityErrors`, and `getRequestResponseErrors`.
+- Calculations: `calculateBookingTotal(servicePrice, travelFee)` rounds the estimated total to two decimals, and `summarizeServicePrices(services)` finds the lowest/highest service price without mutating the list.
+- List helpers: `filterShops`, `sortShops`, `filterAndSortShops`, `filterServices`, and `sortServices` return new arrays and never mutate their inputs.
+- `Intl` formatters: `formatPeso`/`formatPrice`, `priceRange`, `formatHours`, `formatDate`, `formatBookingDate`, `formatBookingTime`, `formatBookingDateTime`, `formatRelativeTime`, and `timeAgo`.
+
+Example usage:
+
+```js
+import {
+  validateEmail,
+  validatePhoneNumber,
+  calculateBookingTotal,
+  formatPeso,
+  formatBookingDate
+} from "./public/js/logic.js";
+
+validateEmail("juan@example.com");       // true
+validatePhoneNumber("09171234567");      // true (throws a readable error when invalid)
+calculateBookingTotal(120, 50);          // 170
+formatPeso(calculateBookingTotal(120, 50)); // "₱170.00"
+formatBookingDate("2026-12-20");         // "Dec 20, 2026"
+```
+
+`validateEmail` returns a boolean, while the `validate*` wrappers such as `validatePhoneNumber`, `validatePassword`, `validateShopName`, and `validateServicePrice` throw a clear `Error` when invalid. The `get*` helpers return readable message strings or field-keyed error objects for inline form display.
+
+### Client-side validation and feedback
+
+`public/js/controller.js` now validates all form payloads through the pure functions before calling the API. When validation fails it throws an error carrying `fieldErrors`, and `public/js/formFeedback.js` renders each message beside its field, marks the control with `aria-invalid="true"`, focuses the first invalid field, and clears stale errors as the user edits. Forms use `novalidate` so the app's own consistent inline messages appear instead of browser-specific bubbles.
+
+Validation coverage:
+
+- **Login:** required email and password, valid email format, minimum 8-character password, and Customer/Shop Owner role selection.
+- **Registration:** required full name, valid email, optional-but-format-checked phone number, password minimum 8 characters, confirm-password match, account type, and terms acceptance.
+- **Customer and Shop Owner profile (`ProfileView`):** required full name and valid phone number when provided.
+- **Add/Edit shop:** required name/description/category/address, phone format, opening and closing times (with closing after opening), integer chair ranges (`1–500` total, `0–500` available, available not over total), home-service coverage when enabled, travel-fee range, coordinate ranges when provided (both or neither), and each service row's name/price/duration. Shop name must be at least 3 characters.
+- **Booking/home-service request:** required service, future date/time, required home address and barangay, valid Philippine phone number, and note length limit. Client validation stops invalid requests before any API call; the existing server-side date, opening-hours, service, and ownership checks remain in place.
+- **Reviews, chair availability, and owner request responses:** rating `1–5`, comment length, whole-number chair counts, valid owner request action, and response-note length.
+
+Success feedback remains visible for registration, profile updates, listing edits, home-service requests, reviews, and chair-availability saves. Invalid submissions show clear messages and do not call the API.
+
+### Intl formatting (`en-PH`)
+
+All reusable formatting stays separate from API/database payloads:
+
+| Formatter | Intl API | Used for |
+|---|---|---|
+| `formatPeso` / `formatPrice` | `Intl.NumberFormat("en-PH", { style: "currency", currency: "PHP" })` | Shop service prices, service dropdown prices, travel fees, estimated booking totals, and dashboard price ranges. All peso amounts now use consistent two-decimal currency formatting (for example, `₱170.00`). |
+| `formatBookingDate`, `formatBookingTime` | `Intl.DateTimeFormat("en-PH", { dateStyle: "medium" })` and `{ hour: "numeric", minute: "2-digit" }` | Customer and owner dashboard preferred/requested visit dates and times, for example `Dec 20, 2026 · 2:30 PM`. Date/time values remain stored and sent as `YYYY-MM-DD` and `HH:MM`/`HH:MM:SS`. |
+| `formatDate` | `Intl.DateTimeFormat("en-PH", { dateStyle: "medium" })` | Profile joined dates, admin submissions, reviews, and activity dates. |
+| `timeAgo` / `formatRelativeTime` | `Intl.RelativeTimeFormat("en-PH", { numeric: "auto" })` | Admin activity feed relative timestamps, for example `2 minutes ago`, `yesterday`, or `now`. |
+
+### Activity 2 testing
+
+- `node tests/activity2.test.mjs` passes **19/19** pure-function tests covering valid/invalid emails, required fields, password and confirm-password rules, valid/invalid phone formats, login/registration/profile/shop/home-service/review/availability errors, booking totals, service price summaries, non-mutating filter/sort helpers, PHP currency formatting, booking date/time formatting, relative dates, and preserved Activity 1 escaping/initial helpers.
+- `node --check` passes on every frontend JavaScript file and the test file.
+- Browser checks against a local server verified inline validation and blocking for login (empty, invalid email, short password), registration (empty fields, invalid email/phone, mismatched confirm password, terms), customer profile (invalid and successful update), home-service request (empty/invalid inline errors and successful request), add/edit shop and dynamic service rows, and owner chair-availability validation/success.
+- Browser flows also verified valid customer login/redirect, successful temporary registration and cleanup, valid owner and administrator login/redirect, dashboard estimated totals (`₱120.00` for `₱70.00` service + `₱50.00` travel), booking date/time display (`Dec 21, 2026 · 10:30 AM`), admin relative timestamps, and zero console errors.
+- Existing server-side validation, routes, database schema, login/dashboard behavior, bookmarks, photo managers, and API payload formats were left intact. Temporary browser-test account/request data was removed afterward. Pre-existing unrelated uncommitted files were not included in the Activity 2 commit.
+
+### Activity 2 changed/added files
+
+- Added: `public/js/formFeedback.js`, `tests/activity2.test.mjs`
+- Modified: `public/js/logic.js`, `public/js/controller.js`, `public/js/main.js`, `public/js/views/LoginView.js`, `public/js/views/RegisterView.js`, `public/js/views/ProfileView.js`, `public/js/views/ShopFormView.js`, `public/js/views/ShopDetailsView.js`, `public/js/views/ShopView.js`, `public/js/views/DashboardView.js`, `public/css/style.css`, `README.md`, `AI_LOG.md`

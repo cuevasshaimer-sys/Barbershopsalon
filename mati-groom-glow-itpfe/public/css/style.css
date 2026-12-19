@@ -224,7 +224,13 @@ p { margin-top: 0; }
 .field input[readonly] { background: var(--cream); color: var(--muted); }
 .field-optional { font-weight: 500; color: var(--muted); font-size: .76rem; }
 .field-hint { display: block; font-size: .78rem; color: var(--muted); line-height: 1.5; margin: var(--space-1) 0 0; }
-.field-error { color: var(--danger); font-size: .78rem; }
+.field-error { color: var(--danger); font-size: .78rem; line-height: 1.45; }
+.field-error:empty { display: none; }
+.field input[aria-invalid="true"], .field select[aria-invalid="true"], .field textarea[aria-invalid="true"],
+.hours-fields input[aria-invalid="true"] {
+  border-color: var(--danger);
+  box-shadow: 0 0 0 3px var(--danger-bg);
+}
 .form-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--space-4); }
 .form-grid-tight { gap: var(--space-3); }
 fieldset { border: 1.5px solid var(--border); border-radius: var(--radius); padding: var(--space-5); margin: 0; background: var(--surface-soft); min-width: 0; }

@@ -12,6 +12,7 @@ import { ProfileView } from "./views/ProfileView.js";
 import { ShopPhotoManager } from "./photoManager.js";
 import { ProfilePhotoManager } from "./profilePhotoManager.js";
 import { icon } from "./icons.js";
+import { clearFieldErrorForControl, clearFieldErrors, setFormMessage as showFeedback, showFieldErrors } from "./formFeedback.js";
 
 const model = new Model();
 const controller = new Controller(model);
@@ -94,10 +95,9 @@ function bindPasswordToggles(view) {
   });
 }
 
-function showFeedback(element, message, type) {
-  if (!element) return;
-  element.textContent = message;
-  element.className = `alert alert-${type}`;
+function showFormError(form, feedback, error) {
+  showFieldErrors(form, error?.fieldErrors);
+  showFeedback(feedback, error?.message || "Please review the form and try again.", "error");
 }
 
 function scrollToLocationHash(behavior = "auto") {
@@ -126,6 +126,9 @@ window.addEventListener("hashchange", () => scrollToLocationHash("smooth"));
 
 nav();
 footer();
+
+document.addEventListener("input", (event) => clearFieldErrorForControl(event.target));
+document.addEventListener("change", (event) => clearFieldErrorForControl(event.target));
 
 document.addEventListener("click", async (event) => {
   const button = event.target.closest(".sidebar-logout");
@@ -230,14 +233,14 @@ async function start() {
       event.preventDefault();
       const form = event.target;
       const button = form.querySelector('button[type="submit"]');
-      const feedback = document.querySelector("#review-message");
+      clearFieldErrors(form);
       if (button) button.disabled = true;
       try {
         await controller.submitReview(id, form);
         await model.loadShop(id);
         showFeedback(document.querySelector("#review-message"), "Thanks! Your review has been posted.", "success");
       } catch (error) {
-        showFeedback(feedback, error.message, "error");
+        showFormError(form, document.querySelector("#review-message"), error);
         if (button) button.disabled = false;
       }
     });
@@ -245,15 +248,17 @@ async function start() {
       event.preventDefault();
       const form = event.target;
       const button = form.querySelector('button[type="submit"]');
-      button.disabled = true;
+      clearFieldErrors(form);
+      if (button) button.disabled = true;
       try {
         await controller.requestHomeService(id, form);
         showFeedback(document.querySelector("#home-service-message"), "Request sent. Check your dashboard for the shop’s response.", "success");
+        clearFieldErrors(form);
         form.reset();
       } catch (error) {
-        showFeedback(document.querySelector("#home-service-message"), error.message, "error");
+        showFormError(form, document.querySelector("#home-service-message"), error);
       } finally {
-        button.disabled = false;
+        if (button) button.disabled = false;
       }
     });
   } else if (page === "login") {
@@ -262,12 +267,15 @@ async function start() {
     bindPasswordToggles(view);
     view.addHandler("submit", "#login-form", async (event) => {
       event.preventDefault();
-      const button = document.querySelector("#login-button"); button.disabled = true; button.textContent = "Signing in...";
+      const form = event.target;
+      const button = document.querySelector("#login-button");
+      clearFieldErrors(form);
+      button.disabled = true; button.textContent = "Signing in...";
       try {
-        await controller.login(event.target);
+        await controller.login(form);
         location.href = destinations[model.state.user.role];
       } catch (error) {
-        showFeedback(document.querySelector("#login-message"), error.message, "error");
+        showFormError(form, document.querySelector("#login-message"), error);
         button.disabled = false;
         button.textContent = "Sign in";
       }
@@ -280,6 +288,7 @@ async function start() {
       event.preventDefault();
       const form = event.target;
       const button = document.querySelector("#register-button");
+      clearFieldErrors(form);
       button.disabled = true;
       const role = form.elements.role?.value || "customer";
       try {
@@ -288,7 +297,7 @@ async function start() {
         button.textContent = "Account created";
         setTimeout(() => { location.href = role === "owner" ? "login.html?role=owner" : "login.html"; }, 1400);
       } catch (error) {
-        showFeedback(document.querySelector("#register-message"), error.message, "error");
+        showFormError(form, document.querySelector("#register-message"), error);
         button.disabled = false;
       }
     });
@@ -330,6 +339,7 @@ async function start() {
       const button = form.querySelector('button[type="submit"]');
       const id = page === "edit-shop" ? new URLSearchParams(location.search).get("id") : null;
       const pendingFiles = photoManager.getPendingFiles();
+      clearFieldErrors(form);
       if (button) button.disabled = true;
       try {
         const result = await controller.saveShop(form, id);
@@ -353,7 +363,7 @@ async function start() {
           "success"
         );
       } catch (error) {
-        showFeedback(document.querySelector("#form-message"), error.message, "error");
+        showFormError(form, document.querySelector("#form-message"), error);
       } finally {
         if (button) button.disabled = false;
       }
@@ -387,13 +397,25 @@ async function start() {
       view.addHandler("submit", ".availability-form", async (event, target) => {
         event.preventDefault();
         const message = target.querySelector(".availability-message");
+        if (message) {
+          message.textContent = "";
+          message.classList.remove("is-error", "is-success");
+        }
         try {
           await controller.updateShopAvailability(target.dataset.id, target);
           await model.loadOwnerShops();
           const currentMessage = document.querySelector(`#availability-message-${target.dataset.id}`);
-          if (currentMessage) { currentMessage.textContent = "Saved"; currentMessage.classList.add("is-success"); }
+          if (currentMessage) {
+            currentMessage.textContent = "Saved";
+            currentMessage.classList.remove("is-error");
+            currentMessage.classList.add("is-success");
+          }
         } catch (error) {
-          if (message) { message.textContent = error.message; message.classList.add("is-error"); }
+          if (message) {
+            message.textContent = error.message;
+            message.classList.remove("is-success");
+            message.classList.add("is-error");
+          }
         }
       });
       view.addHandler("click", ".request-action", async (event, target) => {
@@ -406,6 +428,7 @@ async function start() {
           await model.loadOwnerRequests();
         } catch (error) {
           feedback.textContent = error.message;
+          feedback.classList.remove("is-success");
           feedback.classList.add("is-error");
           buttons.forEach((button) => { button.disabled = false; });
         }
@@ -489,15 +512,17 @@ async function start() {
     mountPhotoManager();
     view.addHandler("submit", "#profile-form", async (event) => {
       event.preventDefault();
-      const button = event.target.querySelector('button[type="submit"]');
+      const form = event.target;
+      const button = form.querySelector('button[type="submit"]');
+      clearFieldErrors(form);
       button.disabled = true;
       try {
-        await controller.updateProfile(event.target);
+        await controller.updateProfile(form);
         view.render(model.state.user);
         mountPhotoManager();
         showFeedback(document.querySelector("#profile-message"), "Your profile has been updated.", "success");
       } catch (error) {
-        showFeedback(document.querySelector("#profile-message"), error.message, "error");
+        showFormError(form, document.querySelector("#profile-message"), error);
       } finally {
         const currentButton = document.querySelector("#profile-form button[type=\"submit\"]");
         if (currentButton) currentButton.disabled = false;

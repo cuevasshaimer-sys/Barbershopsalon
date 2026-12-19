@@ -1,6 +1,6 @@
 import { View } from "./View.js";
 import { icon, starsMarkup } from "../icons.js";
-import { escapeHtml, formatPrice, formatHours } from "../logic.js";
+import { escapeHtml, formatPrice, formatHours, filterServices, sortServices, summarizeServicePrices } from "../logic.js";
 import { categoryIcon, infoRow, ratingNumber, reviewCard, shopImage } from "./partials.js";
 
 function localDateValue() {
@@ -8,7 +8,7 @@ function localDateValue() {
   return `${date.getFullYear()}-${String(date.getMonth() + 1).padStart(2, "0")}-${String(date.getDate()).padStart(2, "0")}`;
 }
 
-function homeServiceSection(shop, user) {
+function homeServiceSection(shop, user, services) {
   if (Number(shop.home_service_available) !== 1) return "";
   const fee = Number(shop.home_service_fee) || 0;
   const feeText = fee ? formatPrice(fee) : "No additional travel fee";
@@ -28,18 +28,17 @@ function homeServiceSection(shop, user) {
     </section>`;
   }
 
-  const services = shop.services || [];
   return `<section class="card detail-block home-service-card" id="home-service">
     <span class="eyebrow">At-home appointments</span>
     <h2>${icon("home", 20)} Request a Home Visit</h2>
     <p class="muted">Send your preferred time and address. The shop will confirm before the appointment is booked.</p>
     <div class="home-service-summary"><span><strong>Coverage</strong>${coverage}</span><span><strong>Travel fee</strong>${escapeHtml(feeText)}</span></div>
-    ${services.length ? `<form id="home-service-form" class="home-service-form">
-      <div class="field"><label for="request-service">Service</label><select id="request-service" name="serviceId" required><option value="">Choose a service</option>${services.map((service) => `<option value="${encodeURIComponent(service.id)}">${escapeHtml(service.name)} · ${escapeHtml(formatPrice(service.price))}</option>`).join("")}</select></div>
-      <div class="form-grid form-grid-tight"><div class="field"><label for="requested-date">Preferred date</label><input id="requested-date" name="requestedDate" type="date" min="${localDateValue()}" required></div><div class="field"><label for="requested-time">Preferred time</label><input id="requested-time" name="requestedTime" type="time" required></div></div>
-      <div class="field"><label for="home-address">Home address</label><input id="home-address" name="homeAddress" maxlength="255" autocomplete="street-address" placeholder="House number, street, and landmark" required></div>
-      <div class="form-grid form-grid-tight"><div class="field"><label for="home-barangay">Barangay</label><input id="home-barangay" name="barangay" maxlength="120" autocomplete="address-level3" required></div><div class="field"><label for="customer-phone">Contact number</label><input id="customer-phone" name="customerPhone" type="tel" value="${escapeHtml(user.phone || "")}" maxlength="30" autocomplete="tel" required></div></div>
-      <div class="field"><label for="customer-note">Notes for the shop <span class="field-optional">(optional)</span></label><textarea id="customer-note" name="customerNote" rows="3" maxlength="1000" placeholder="Gate instructions or other details"></textarea></div>
+    ${services.length ? `<form id="home-service-form" class="home-service-form" novalidate>
+      <div class="field"><label for="request-service">Service</label><select id="request-service" name="serviceId" required><option value="">Choose a service</option>${services.map((service) => `<option value="${encodeURIComponent(service.id)}">${escapeHtml(service.name)} · ${escapeHtml(formatPrice(service.price))}</option>`).join("")}</select><small class="field-error" data-error-for="serviceId"></small></div>
+      <div class="form-grid form-grid-tight"><div class="field"><label for="requested-date">Preferred date</label><input id="requested-date" name="requestedDate" type="date" min="${localDateValue()}" required><small class="field-error" data-error-for="requestedDate"></small></div><div class="field"><label for="requested-time">Preferred time</label><input id="requested-time" name="requestedTime" type="time" required><small class="field-error" data-error-for="requestedTime"></small></div></div>
+      <div class="field"><label for="home-address">Home address</label><input id="home-address" name="homeAddress" maxlength="255" autocomplete="street-address" placeholder="House number, street, and landmark" required><small class="field-error" data-error-for="homeAddress"></small></div>
+      <div class="form-grid form-grid-tight"><div class="field"><label for="home-barangay">Barangay</label><input id="home-barangay" name="barangay" maxlength="120" autocomplete="address-level3" required><small class="field-error" data-error-for="barangay"></small></div><div class="field"><label for="customer-phone">Contact number</label><input id="customer-phone" name="customerPhone" type="tel" value="${escapeHtml(user.phone || "")}" maxlength="30" autocomplete="tel" placeholder="09XXXXXXXXX or +639XXXXXXXXX" required><small class="field-error" data-error-for="customerPhone"></small></div></div>
+      <div class="field"><label for="customer-note">Notes for the shop <span class="field-optional">(optional)</span></label><textarea id="customer-note" name="customerNote" rows="3" maxlength="1000" placeholder="Gate instructions or other details"></textarea><small class="field-error" data-error-for="customerNote"></small></div>
       <div id="home-service-message" aria-live="polite"></div>
       <button class="btn btn-primary btn-block" type="submit">Send Request</button>
     </form>` : '<div class="empty">This shop has not added any bookable services yet.</div>'}
@@ -65,7 +64,7 @@ export class ShopDetailsView extends View {
     const shop = state.shop;
     if (!shop) return this.renderSpinner();
     const user = state.user;
-    const services = shop.services || [];
+    const services = sortServices(filterServices(shop.services || []), "name");
     const reviews = shop.reviews || [];
     const reviewCount = reviews.length;
     const avgRating = reviewCount ? reviews.reduce((sum, review) => sum + (Number(review.rating) || 0), 0) / reviewCount : 0;
@@ -79,9 +78,11 @@ export class ShopDetailsView extends View {
     const mapLink = hasLocation
       ? `<a class="btn btn-outline btn-block" href="${directionsUrl}" target="_blank" rel="noopener noreferrer">${icon("directions", 16)} Open in Google Maps</a>`
       : "";
-    const prices = services.map((service) => Number(service.price)).filter((value) => Number.isFinite(value));
-    const feeRange = prices.length
-      ? (Math.min(...prices) === Math.max(...prices) ? formatPrice(prices[0]) : `${formatPrice(Math.min(...prices))} - ${formatPrice(Math.max(...prices))}`)
+    const priceSummary = summarizeServicePrices(services);
+    const feeRange = priceSummary
+      ? (priceSummary.lowest === priceSummary.highest
+        ? formatPrice(priceSummary.lowest)
+        : `${formatPrice(priceSummary.lowest)} - ${formatPrice(priceSummary.highest)}`)
       : "Not listed";
     const serviceNames = services.length ? services.map((service) => escapeHtml(service.name)).join(", ") : "No services listed yet";
     const images = Array.isArray(shop.images) && shop.images.length
@@ -107,11 +108,11 @@ export class ShopDetailsView extends View {
         : '<span class="availability-pill is-full">Currently full</span>';
 
     const reviewFormMarkup = user?.role === "customer"
-      ? `<form id="review-form" class="review-form">
+      ? `<form id="review-form" class="review-form" novalidate>
           <h3>Write a Review</h3>
           <p class="muted">Share your experience to help other customers in Mati.</p>
-          <div class="field"><label for="review-rating">Your rating</label><select id="review-rating" name="rating" required><option value="5">5 - Excellent</option><option value="4">4 - Good</option><option value="3">3 - Average</option><option value="2">2 - Fair</option><option value="1">1 - Poor</option></select></div>
-          <div class="field"><label for="review-comment">Comment</label><textarea id="review-comment" name="comment" rows="4" maxlength="1000" placeholder="Tell us about the service, staff, and atmosphere..."></textarea></div>
+          <div class="field"><label for="review-rating">Your rating</label><select id="review-rating" name="rating" required><option value="5">5 - Excellent</option><option value="4">4 - Good</option><option value="3">3 - Average</option><option value="2">2 - Fair</option><option value="1">1 - Poor</option></select><small class="field-error" data-error-for="rating"></small></div>
+          <div class="field"><label for="review-comment">Comment</label><textarea id="review-comment" name="comment" rows="4" maxlength="1000" placeholder="Tell us about the service, staff, and atmosphere..."></textarea><small class="field-error" data-error-for="comment"></small></div>
           <div id="review-message" aria-live="polite"></div>
           <button class="btn btn-primary btn-block" type="submit">Submit Review ${icon("arrow", 15)}</button>
         </form>`
@@ -191,7 +192,7 @@ export class ShopDetailsView extends View {
               </div>
 
               <aside class="detail-side-col">
-                ${homeServiceSection(shop, user)}
+                ${homeServiceSection(shop, user, services)}
                 ${visitCard(shop, availabilityKnown, availableChairs, mapLink)}
               </aside>
             </div>

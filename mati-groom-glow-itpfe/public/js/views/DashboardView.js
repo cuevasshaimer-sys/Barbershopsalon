@@ -1,6 +1,6 @@
 import { View } from "./View.js";
 import { icon, starsMarkup } from "../icons.js";
-import { escapeHtml, formatPeso, formatDate, initials, priceRange } from "../logic.js";
+import { escapeHtml, formatPeso, formatBookingDate, formatBookingTime, calculateBookingTotal, initials, priceRange } from "../logic.js";
 import { disposeShopMaps, renderShopMap } from "../map.js";
 import { categoryIcon, mapShowcase, ratingNumber, reviewCard, shopCard, shopImage, statCard } from "./partials.js";
 
@@ -17,22 +17,6 @@ const statusLabels = {
   pending: "Pending review",
   rejected: "Rejected"
 };
-
-function appointmentDate(value) {
-  const date = String(value || "").slice(0, 10);
-  const parsed = new Date(`${date}T00:00:00`);
-  return Number.isNaN(parsed.getTime())
-    ? "Date pending"
-    : new Intl.DateTimeFormat("en-PH", { dateStyle: "medium" }).format(parsed);
-}
-
-function appointmentTime(value) {
-  const time = String(value || "").slice(0, 5);
-  const parsed = new Date(`2000-01-01T${time}:00`);
-  return Number.isNaN(parsed.getTime())
-    ? "Time pending"
-    : new Intl.DateTimeFormat("en-PH", { hour: "numeric", minute: "2-digit" }).format(parsed);
-}
 
 function firstName(name) {
   return String(name || "").trim().split(/\s+/)[0] || "there";
@@ -60,7 +44,7 @@ function sidebarMarkup(user, role, links, footerLabel = "My Profile") {
 
 function customerRequestCard(request) {
   const cancellable = ["requested", "accepted"].includes(request.status);
-  const total = Number(request.service_price) + Number(request.travel_fee);
+  const total = calculateBookingTotal(request.service_price, request.travel_fee);
   const directions = request.latitude !== null && request.longitude !== null
     ? `<a class="btn btn-outline btn-sm" href="https://www.google.com/maps/dir/?api=1&destination=${encodeURIComponent(`${request.latitude},${request.longitude}`)}" target="_blank" rel="noopener noreferrer">${icon("directions", 14)} Directions to shop</a>`
     : "";
@@ -70,7 +54,7 @@ function customerRequestCard(request) {
       <span class="request-status status-${escapeHtml(request.status)}">${escapeHtml(requestStatus[request.status] || request.status)}</span>
     </div>
     <div class="appointment-facts">
-      <span><strong>Preferred visit</strong>${appointmentDate(request.requested_date)} · ${appointmentTime(request.requested_time)}</span>
+      <span><strong>Preferred visit</strong>${formatBookingDate(request.requested_date)} · ${formatBookingTime(request.requested_time)}</span>
       <span><strong>Home-service address</strong>${escapeHtml(request.home_address)}, ${escapeHtml(request.barangay)}</span>
       <span><strong>Estimated total</strong>${formatPeso(total)} <small>(${formatPeso(request.service_price)} service + ${formatPeso(request.travel_fee)} travel)</small></span>
     </div>
@@ -99,7 +83,7 @@ function ownerRequestCard(request) {
     </div>
     <div class="appointment-facts">
       <span><strong>Customer</strong>${escapeHtml(request.customer_name)} · <a href="tel:${escapeHtml(request.customer_phone)}">${escapeHtml(request.customer_phone)}</a></span>
-      <span><strong>Requested visit</strong>${appointmentDate(request.requested_date)} · ${appointmentTime(request.requested_time)}</span>
+      <span><strong>Requested visit</strong>${formatBookingDate(request.requested_date)} · ${formatBookingTime(request.requested_time)}</span>
       <span><strong>Home address</strong>${escapeHtml(request.home_address)}, ${escapeHtml(request.barangay)}</span>
       <span><strong>Service + travel</strong>${formatPeso(request.service_price)} + ${formatPeso(request.travel_fee)}</span>
     </div>
@@ -240,7 +224,7 @@ export class DashboardView extends View {
                 <td><div class="table-shop"><img src="${escapeHtml(shopImage(shop))}" alt=""><div><strong>${escapeHtml(shop.name)}</strong>${shop.rejection_reason ? `<small class="rejection-note">Review note: ${escapeHtml(shop.rejection_reason)}</small>` : `<small>${escapeHtml(shop.barangay || "Mati City")}</small>`}</div></div></td>
                 <td>${escapeHtml(shop.category)}</td>
                 <td><span class="status-pill status-${escapeHtml(shop.status)}">${escapeHtml(statusLabels[shop.status] || shop.status)}</span></td>
-                <td><form class="availability-form" data-id="${encodeURIComponent(shop.id)}"><label class="sr-only" for="chairs-${encodeURIComponent(shop.id)}">Available chairs at ${escapeHtml(shop.name)}</label><input id="chairs-${encodeURIComponent(shop.id)}" name="availableChairs" type="number" min="0" max="${Number(shop.total_chairs) || 1}" value="${Number(shop.available_chairs) || 0}" required><button class="btn btn-outline btn-sm" type="submit">Save</button><small id="availability-message-${encodeURIComponent(shop.id)}" class="availability-message" aria-live="polite"></small></form></td>
+                <td><form class="availability-form" data-id="${encodeURIComponent(shop.id)}" novalidate><label class="sr-only" for="chairs-${encodeURIComponent(shop.id)}">Available chairs at ${escapeHtml(shop.name)}</label><input id="chairs-${encodeURIComponent(shop.id)}" name="availableChairs" type="number" min="0" max="${Number(shop.total_chairs) || 1}" value="${Number(shop.available_chairs) || 0}" required><button class="btn btn-outline btn-sm" type="submit">Save</button><small id="availability-message-${encodeURIComponent(shop.id)}" class="availability-message" aria-live="polite"></small></form></td>
                 <td>${Number(shop.home_service_available) === 1 ? `<span class="availability-open">${icon("check", 13)} On</span><small class="listing-subdetail">${escapeHtml(shop.home_service_area || "")}</small>` : '<span class="muted">Off</span>'}</td>
                 <td><div class="table-actions"><a class="btn btn-outline btn-sm" href="edit-shop.html?id=${encodeURIComponent(shop.id)}">${icon("edit", 14)} Edit</a>${shop.status === "approved" ? `<a class="btn btn-outline btn-sm" href="shop-details.html?id=${encodeURIComponent(shop.id)}">View</a>` : ""}<button class="btn btn-danger btn-sm delete-shop" data-id="${encodeURIComponent(shop.id)}" data-name="${escapeHtml(shop.name)}" type="button">${icon("trash", 14)} Delete</button></div></td>
               </tr>`).join("") : '<tr><td colspan="6" class="muted">No listings yet. Add a shop to get started.</td></tr>'}</tbody>
